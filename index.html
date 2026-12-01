@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+  <meta name="theme-color" content="#172b29" />
+  <title>Campus Walk — Explore the University</title>
+  <link rel="preconnect" href="https://polyfork.dev" />
+</head>
+<body>
+  <div id="app">
+    <a class="skip-link" href="#stops">Skip to tour stops</a>
+    <canvas id="campus" aria-label="Interactive 3D university campus"></canvas>
+    <div id="loading" class="loading" role="status" aria-live="polite">
+      <div class="loading-mark">CW<span>✦</span></div>
+      <p class="eyebrow">Your campus awaits</p>
+      <h1>Campus Walk</h1>
+      <p id="loading-text">Preparing the university...</p>
+      <div class="progress"><span id="progress-fill"></span></div>
+    </div>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Campus Walk home"><span class="brand-icon">✦</span><span>campus<span class="brand-light">walk</span></span></a>
+      <div class="top-right"><button id="view-toggle" type="button" aria-label="Switch to cinematic view">Cinematic view</button><span class="live-dot"></span><span>GOLDEN HOUR · FICTIONAL CAMPUS</span></div>
+    </header>
+    <aside class="sidebar">
+      <p class="eyebrow">THE INTERACTIVE TOUR · FICTIONAL CAMPUS</p>
+      <h1>Find your<br><em>place</em> here.</h1>
+      <p class="intro">Explore six places that make this campus feel like home. Choose a stop, then take the scenic route.</p>
+      <div class="route-label"><span>01 — 06</span><span>THE CAMPUS ROUTE</span></div>
+      <nav id="stops" aria-label="Tour stops"></nav>
+      <div class="sidebar-bottom"><span class="mini-line"></span><span>BUILT TO WANDER</span></div>
+    </aside>
+    <div class="scene-label"><span class="label-line"></span><span id="scene-name">THE UNIVERSITY</span><span class="label-line"></span></div>
+    <div class="compass"><span>N</span><div class="compass-arrow">↑</div></div>
+    <div class="controls"><span>W/S FOLLOW THE PATH</span><span class="control-divider"></span><span>A/D LOOK AROUND</span><span class="control-divider"></span><span>V SWITCHES VIEW</span></div>
+    <div id="asset-notice" class="asset-notice" role="alert" hidden></div>
+    <div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+      <div class="welcome-card">
+        <p class="eyebrow">A PLACE TO EXPLORE · FICTIONAL UNIVERSITY</p>
+        <h2 id="welcome-title">Your campus journey<br><em>starts here.</em></h2>
+        <p>Follow a connected walking route through six landmark stops, from the main gate to the athletic field.</p>
+        <button id="start-tour" class="primary-button">Start Tour <span aria-hidden="true">→</span></button>
+        <div class="welcome-foot"><span>06 STOPS</span><span>ABOUT 4 MINUTES</span><span>MOVE AT YOUR OWN PACE</span></div>
+        <small>This is a fictional campus tour. Buildings and descriptions do not represent a real university.</small>
+      </div>
+    </div>
+    <aside id="minimap" class="minimap" aria-label="Campus minimap" hidden>
+      <div class="minimap-heading"><span>CAMPUS MAP</span><span class="minimap-north">N ↑</span></div>
+      <div id="minimap-surface" class="minimap-surface"><svg id="minimap-lines" viewBox="0 0 160 110" aria-hidden="true"></svg><div id="minimap-pins"></div><span id="minimap-current" aria-hidden="true"></span></div>
+    </aside>
+    <section id="tour-panel" class="tour-panel" aria-labelledby="card-title" hidden>
+      <div class="tour-photo-wrap"><img id="card-photo" alt="" loading="lazy" /><span class="photo-tag">CAMPUS WALK</span></div>
+      <div class="tour-content"><div class="tour-meta"><span id="card-index" class="eyebrow"></span><span id="tour-status">EXPLORE THIS STOP</span></div><h2 id="card-title"></h2><p id="card-copy"></p>
+        <div id="tour-progress" class="tour-progress" aria-label="Tour progress"></div>
+        <div class="tour-actions"><button id="back-tour" type="button">← Back</button><button id="restart-tour" type="button">Restart</button><button id="next-tour" class="primary-button" type="button">Next →</button></div>
+      </div>
+    </section>
+    <div id="tour-announcement" class="sr-only" aria-live="polite"></div>
+    <div class="mobile-controls" aria-label="Walking controls"><button data-move="left" aria-label="Look left">←</button><button data-move="forward" aria-label="Walk forward">↑</button><button data-move="back" aria-label="Walk backward">↓</button><button data-move="right" aria-label="Look right">→</button></div>
+  </div>
+  <script type="importmap">{"imports":{"three":"%BASE_URL%vendor/three.module.js","three/addons/":"%BASE_URL%vendor/addons/"}}</script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

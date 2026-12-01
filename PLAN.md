@@ -1,0 +1,63 @@
+# Campus Walk plan
+
+## M1 — repository and kit discovery
+
+**Status:** Setup complete; account-specific MCP identity check remains unavailable in this session.
+
+- Git repository and project guidance created before website work.
+- Polyfork account MCP endpoint registered and OAuth login succeeded.
+- The signed-in account page displayed **Free** (user confirmed), and the official University kit zip downloaded through that account.
+- The public `who_am_i` call reports anonymous because it was sent to the public `/mcp` endpoint without an account bearer. A direct `/mcp/account` call returns 401 without that bearer. This session's exposed MCP tools did not include the authenticated Polyfork connection, so account-specific `who_am_i` could not be completed. No credential was copied into the project.
+- Public `list_kits` and `get_kit` confirmed 61 free parts, a finished kit, and a 1,490-placement recipe. See `README.md`.
+
+## M2 — 3D campus
+
+**Status:** Implemented and browser tested. No deployment.
+
+- Vite and Three.js 0.180.0 installed.
+- Official University `buildKit({ folder: '/kit/' })` builds the 1,490-placement scene. Official `stage()` supplies golden-hour lighting and shadows with tone mapping off.
+- `get_terrain({ id: 'university-959b66' })` reported that the kit has **no terrain program**. The campus uses the kit's floor tiles on flat ground plus a custom turf plane, connected paths, and athletic field.
+- `preview_scene` was used to review nine matching free assets; the complete layout was inspected through `get_kit` and the downloaded `LAYOUT.json`.
+- All six stops, landscape pieces, tour controls, loading screen, and clear missing-kit notice are in place.
+- Chrome desktop and mobile viewport checks passed with kit loaded, no missing assets, and no console errors or warnings. See `README.md` for measured performance and screenshots.
+
+## M3 — six waypoints
+
+**Status:** Implemented and browser tested.
+
+- `waypoints.json` contains the six requested stops in order, each with `id`, `order`, `title`, `description`, `position`, `lookAt`, `kitPart`, `photo`, and `durationSec`.
+- Every `kitPart` value was checked against the official kit's `CREDITS.txt`. The library, science, union, and field IDs refer to representative free kit parts near custom landmark geometry.
+- Guided Next and Back transitions follow connected horizontal route segments. The camera tracks the route from a clearance height above the tallest kit structure to avoid buildings and ground; direct jumps and Restart relocate immediately. Rotation eases toward the path ahead and then the stop's `lookAt` target.
+
+## M4 — tour interface
+
+**Status:** Implemented and browser tested.
+
+- Welcome and Start Tour, current stop details, six-stop progress controls, Next, Back, Restart, minimap, direct jumps, keyboard shortcuts, responsive layout, and reduced-motion behavior are in place.
+- All campus references are labelled fictional. Six scene-only photos were captured from the running tour.
+- Chrome checks covered all six stops at 1440 × 900 and 390 × 844, the guided route, direct jumps, keyboard, reduced motion, photos, and console. See `README.md`.
+
+## M5 — walking view and release (2026-12-01)
+
+**Status:** Walking view and license-safe release build implemented. Publication and live verification are recorded below when complete.
+
+- Added a 1.78 m walking camera constrained to the connected promenade; cinematic orbit remains available by button or V.
+- Moved the Library and Science Hall anchors away from walls, placed Athletic Field beside the track, and shifted the north promenade around the kit's conservative collision hull. Polyfork `blocked()` returned zero hits at 236 one-metre route samples in the local `buildKit()` scene.
+- Published asset design: official CC BY 4.0 `scene.glb` and seven matching free GLBs in `public/assets/`, with individual credits in `ASSET_CREDITS.md` and a distributable attribution file. The downloaded `.mjs` kit and zip remain ignored and are removed from build output.
+- Vite base path is `/campus-walk/`. A Pages workflow builds, checks, and deploys `dist/` from `main` using free GitHub Actions and Pages.
+- The production build and local Chrome preview loaded the public GLBs. A desktop walking screenshot is at `screenshots/m5-walking-library.png`. The mobile viewport six-stop check reported 1.78 m camera height at every stop.
+
+### Asset and licensing risk
+
+- The public scene GLB is about 51 MB, so first load can be slow on a limited connection. Its source modules cannot be redistributed, and the build verifier removes them.
+- The path audit samples the kit's 2D conservative collision map at one-metre spacing; it is not a continuous 3D collision proof. A physical mobile device has not been tested.
+
+### Changelog
+
+- 2026-12-01: M1 kit discovery and project setup.
+- 2026-12-01: M2 Polyfork scene and custom campus; M3 six waypoints; M4 tour interface.
+- 2026-12-01: M5 walking rail, license-safe mesh build, Pages configuration, and release checks.
+
+## Constraints
+
+- Use free services only. Never expose or commit credentials. Do not modify previous projects. Deploy only when instructed by the user (authorized for M5).

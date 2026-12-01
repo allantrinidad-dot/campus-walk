@@ -1,0 +1,64 @@
+University composed scene by Polyfork (https://polyfork.dev/kit/university-959b66), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+[Bleacher Stand Run](https://polyfork.dev/asset/bleacher-stand-run-1627c2) by Polyfork, CC BY 4.0
+[Book Trolley](https://polyfork.dev/asset/book-trolley-18b1e1) by Polyfork, CC BY 4.0
+[Cafe Counter](https://polyfork.dev/asset/cafe-counter-d8b226) by Polyfork, CC BY 4.0
+[Cafe Table Set](https://polyfork.dev/asset/cafe-table-set-1868d1) by Polyfork, CC BY 4.0
+[Campus Banner Pole](https://polyfork.dev/asset/campus-banner-pole-5fdf90) by Polyfork, CC BY 4.0
+[Campus Bench](https://polyfork.dev/asset/campus-bench-0d6036) by Polyfork, CC BY 4.0
+[Campus Bike Rack](https://polyfork.dev/asset/campus-bike-rack-386d4d) by Polyfork, CC BY 4.0
+[Campus Coffee Kiosk](https://polyfork.dev/asset/campus-coffee-kiosk-ec2395) by Polyfork, CC BY 4.0
+[Campus Lamp Post](https://polyfork.dev/asset/campus-lamp-post-579291) by Polyfork, CC BY 4.0
+[Campus Map Board](https://polyfork.dev/asset/campus-map-board-90e067) by Polyfork, CC BY 4.0
+[Campus Planter Box](https://polyfork.dev/asset/campus-planter-box-10970a) by Polyfork, CC BY 4.0
+[Campus Plaza Fountain](https://polyfork.dev/asset/campus-plaza-fountain-a0cab1) by Polyfork, CC BY 4.0
+[Campus Railing Run](https://polyfork.dev/asset/campus-railing-run-2ceb3e) by Polyfork, CC BY 4.0
+[Campus Shuttle Bus](https://polyfork.dev/asset/campus-shuttle-bus-27dcaa) by Polyfork, CC BY 4.0
+[Tour Guide](https://polyfork.dev/asset/tour-guide-1b0428) by Polyfork, CC BY 4.0
+[Campus Wall Run](https://polyfork.dev/asset/campus-wall-run-6a35e0) by Polyfork, CC BY 4.0
+[Car Park Tile](https://polyfork.dev/asset/car-park-tile-c14e8c) by Polyfork, CC BY 4.0
+[Ceiling Bay](https://polyfork.dev/asset/ceiling-bay-blank-bf7f96) by Polyfork, CC BY 4.0
+[Clipped Hedge Run](https://polyfork.dev/asset/clipped-hedge-run-6b1e58) by Polyfork, CC BY 4.0
+[Clock Tower](https://polyfork.dev/asset/clock-tower-752081) by Polyfork, CC BY 4.0
+[Colonnade Run](https://polyfork.dev/asset/colonnade-run-d765e3) by Polyfork, CC BY 4.0
+[Computer Bench Run (Lit Monitors)](https://polyfork.dev/asset/computer-bench-run-lit-87d9cf) by Polyfork, CC BY 4.0
+[Door Set](https://polyfork.dev/asset/door-set-single-04e5f0) by Polyfork, CC BY 4.0
+[Dorm Desk Chair](https://polyfork.dev/asset/dorm-desk-chair-9b4076) by Polyfork, CC BY 4.0
+[Dorm Kitchenette Run](https://polyfork.dev/asset/dorm-kitchenette-run-b33780) by Polyfork, CC BY 4.0
+[Dorm Loft Bed](https://polyfork.dev/asset/dorm-loft-bed-with-a094e7) by Polyfork, CC BY 4.0
+[Dorm Wardrobe](https://polyfork.dev/asset/dorm-wardrobe-b10546) by Polyfork, CC BY 4.0
+[Exterior Wall](https://polyfork.dev/asset/exterior-wall-1m-solid-eb2bbe) by Polyfork, CC BY 4.0
+[Faculty Office Book Wall](https://polyfork.dev/asset/faculty-office-book-wall-c2d532) by Polyfork, CC BY 4.0
+[Faculty Office Desk](https://polyfork.dev/asset/faculty-office-desk-a6575a) by Polyfork, CC BY 4.0
+[Flat Roof Parapet](https://polyfork.dev/asset/flat-roof-parapet-1960-031bbc) by Polyfork, CC BY 4.0
+[Floor Tile](https://polyfork.dev/asset/floor-tile-1x1m-terrazzo-a14ffa) by Polyfork, CC BY 4.0
+[Founder's Statue](https://polyfork.dev/asset/founder-s-statue-71c269) by Polyfork, CC BY 4.0
+[Graduate in Gown](https://polyfork.dev/asset/graduate-in-gown-c72050) by Polyfork, CC BY 4.0
+[Grand Stair Flight (Between Levels)](https://polyfork.dev/asset/grand-stair-flight-between-343516) by Polyfork, CC BY 4.0
+[Groundskeeper](https://polyfork.dev/asset/groundskeeper-3e5578) by Polyfork, CC BY 4.0
+[Internal Partition Wall](https://polyfork.dev/asset/internal-partition-wall-1m-39f3de) by Polyfork, CC BY 4.0
+[Issue Desk (with Gate)](https://polyfork.dev/asset/issue-desk-with-gate-3ee2a9) by Polyfork, CC BY 4.0
+[Lecture Theatre Riser Run](https://polyfork.dev/asset/lecture-theatre-riser-run-5f246a) by Polyfork, CC BY 4.0
+[Lecture Theatre Seating Run](https://polyfork.dev/asset/lecture-theatre-seating-run-71475a) by Polyfork, CC BY 4.0
+[Lecturer's Podium](https://polyfork.dev/asset/lecturer-s-podium-e77fe6) by Polyfork, CC BY 4.0
+[Library Book Stack (Double-Sided)](https://polyfork.dev/asset/library-book-stack-double-ce8d7f) by Polyfork, CC BY 4.0
+[Lounge Sofa](https://polyfork.dev/asset/lounge-sofa-c34b3e) by Polyfork, CC BY 4.0
+[Main Gate (Arch with Lodges)](https://polyfork.dev/asset/main-gate-arch-with-738ddb) by Polyfork, CC BY 4.0
+[Noticeboard Wall Run](https://polyfork.dev/asset/noticeboard-wall-run-1f7ea8) by Polyfork, CC BY 4.0
+[Pool Table](https://polyfork.dev/asset/pool-table-1b3f86) by Polyfork, CC BY 4.0
+[Projection Screen](https://polyfork.dev/asset/projection-screen-8355f3) by Polyfork, CC BY 4.0
+[Reading Table (Lit Lamps)](https://polyfork.dev/asset/reading-table-lit-lamps-efeb3e) by Polyfork, CC BY 4.0
+[Seminar Chair (Stacking)](https://polyfork.dev/asset/seminar-chair-stacking-4f7734) by Polyfork, CC BY 4.0
+[Seminar Table](https://polyfork.dev/asset/seminar-table-3c1cf6) by Polyfork, CC BY 4.0
+[Stair Core Flight](https://polyfork.dev/asset/stair-core-flight-35426d) by Polyfork, CC BY 4.0
+[Student in a Hoodie](https://polyfork.dev/asset/student-in-a-hoodie-7c8223) by Polyfork, CC BY 4.0
+[Student with Backpack](https://polyfork.dev/asset/student-with-backpack-65d2b4) by Polyfork, CC BY 4.0
+[Study Carrel](https://polyfork.dev/asset/study-carrel-c2fa34) by Polyfork, CC BY 4.0
+[Tree in Pit Grate](https://polyfork.dev/asset/tree-in-pit-grate-ea8010) by Polyfork, CC BY 4.0
+[Union Stage (with Backdrop)](https://polyfork.dev/asset/union-stage-with-backdrop-75320b) by Polyfork, CC BY 4.0
+[Professor](https://polyfork.dev/asset/professor-14dc4d) by Polyfork, CC BY 4.0
+[Water Fountain (Bottle Filler)](https://polyfork.dev/asset/water-fountain-bottle-filler-919fbb) by Polyfork, CC BY 4.0
+[Wayfinding Totem (Decal)](https://polyfork.dev/asset/wayfinding-totem-decal-d2f704) by Polyfork, CC BY 4.0
+[Welcome Week Tent Stall](https://polyfork.dev/asset/welcome-week-tent-stall-c27020) by Polyfork, CC BY 4.0
+[Writing Wall (Whiteboard)](https://polyfork.dev/asset/writing-wall-whiteboard-a3163e) by Polyfork, CC BY 4.0

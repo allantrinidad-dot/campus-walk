@@ -1,0 +1,116 @@
+[
+  {
+    "id": "main-gate",
+    "order": 1,
+    "title": "Main Gate",
+    "description": "Begin beneath the campus arch. The route opens toward the quad, where paths meet and the afternoon light settles on the stonework.",
+    "position": [
+      -31,
+      0.05,
+      9
+    ],
+    "lookAt": [
+      -28,
+      3.5,
+      9
+    ],
+    "kitPart": "main-gate-arch-with-738ddb",
+    "photo": "/photos/main-gate.png",
+    "durationSec": 35
+  },
+  {
+    "id": "clock-tower-quad",
+    "order": 2,
+    "title": "Clock Tower Quad",
+    "description": "Meet at the clock tower and look across the central quad. This open gathering space connects the main academic and student paths.",
+    "position": [
+      -28,
+      0.05,
+      19
+    ],
+    "lookAt": [
+      -28,
+      7.5,
+      15
+    ],
+    "kitPart": "clock-tower-752081",
+    "photo": "/photos/clock-tower-quad.png",
+    "durationSec": 40
+  },
+  {
+    "id": "library",
+    "order": 3,
+    "title": "Library",
+    "description": "Follow the landscaped walk to the library. Reading rooms and book stacks offer a calm place to study or meet a project group.",
+    "position": [
+      20,
+      0.05,
+      2
+    ],
+    "lookAt": [
+      20,
+      5,
+      -17
+    ],
+    "kitPart": "library-book-stack-double-ce8d7f",
+    "photo": "/photos/library.png",
+    "durationSec": 45
+  },
+  {
+    "id": "science-hall",
+    "order": 4,
+    "title": "Science Hall",
+    "description": "Continue along the academic walk to Science Hall. Its teaching rooms are imagined as spaces for experiments and shared discovery.",
+    "position": [
+      43,
+      0.05,
+      2
+    ],
+    "lookAt": [
+      43,
+      6,
+      -19
+    ],
+    "kitPart": "computer-bench-run-lit-87d9cf",
+    "photo": "/photos/science-hall.png",
+    "durationSec": 45
+  },
+  {
+    "id": "student-union",
+    "order": 5,
+    "title": "Student Union",
+    "description": "Head north toward the student hub. The plaza, gathering spaces, and event stage make this a place to connect between classes.",
+    "position": [
+      29,
+      0.05,
+      15
+    ],
+    "lookAt": [
+      31,
+      4,
+      24
+    ],
+    "kitPart": "union-stage-with-backdrop-75320b",
+    "photo": "/photos/student-union.png",
+    "durationSec": 40
+  },
+  {
+    "id": "athletic-field",
+    "order": 6,
+    "title": "Athletic Field",
+    "description": "Finish beside the open field and the bleachers. This broad green space is imagined for games, practice, and campus celebrations.",
+    "position": [
+      -24,
+      0.05,
+      -15
+    ],
+    "lookAt": [
+      -24,
+      0.3,
+      -30
+    ],
+    "kitPart": "bleacher-stand-run-1627c2",
+    "photo": "/photos/athletic-field.png",
+    "durationSec": 35
+  }
+]

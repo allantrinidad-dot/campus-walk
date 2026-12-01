@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Downloaded Polyfork kit files: licensed for project use, not redistribution as raw assets
+/public/kit/*
+!/public/kit/.gitkeep
+/university-kit.zip

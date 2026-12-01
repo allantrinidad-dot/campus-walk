@@ -1,0 +1,262 @@
+# Codex development prompt log
+
+## Entry 1 — 2026-12-01, 13:02 EST
+
+### Prompt
+
+> NEW PROJECT: Campus Walk — 3D Interactive University Walking Tour
+>
+> Create a new project at ~/Desktop/campus-walk.
+>
+> Use Vite, Three.js, and Polyfork's free University kit (university-959b66).
+>
+> Begin with milestone M1 only:
+>
+> - Create the project folder and initialize Git.
+> - Create PLAN.md before implementing the website.
+> - Create README.md.
+> - Create PROMPTS.md and record this prompt as the first Codex entry.
+> - Create AGENTS.md requiring every future development prompt to be recorded with its date, time, tools used, files changed, results, and decisions.
+> - Configure .gitignore and .env.example.
+> - Connect the Polyfork MCP server at https://polyfork.dev/mcp/account.
+> - Help me authenticate if necessary.
+> - Use who_am_i to verify my free tier.
+> - Use list_kits and get_kit to inspect the University kit.
+> - Document the available kit parts.
+>
+> Use free services only. Never expose or commit API keys. Do not modify my previous projects.
+>
+> The final project will contain six stops: Main Gate, Clock Tower Quad, Library, Science Hall, Student Union, and Athletic Field.
+>
+> Report the setup results before beginning milestone M2.
+
+### Tools used
+
+- Shell: checked the target path, initialized Git, created setup files, inspected Codex MCP support.
+- Plugin directory: searched for a Polyfork plugin; none was listed.
+- Codex MCP CLI: registered the Polyfork endpoint and initiated OAuth.
+- Polyfork MCP: called `who_am_i`, `list_kits`, and `get_kit` through the public endpoint.
+- Web access: attempted to inspect the Polyfork endpoint; it was unavailable through that route.
+- Public Polyfork kit page: verified the names of 61 listed parts.
+
+### Files changed
+
+- `PLAN.md`, `README.md`, `PROMPTS.md`, `AGENTS.md`, `.gitignore`, `.env.example`.
+
+### Results
+
+- M1 documentation and repository setup completed.
+- Polyfork OAuth login completed. `list_kits` and `get_kit` verified a finished kit with 61 free parts and a 1,490-placement scene recipe; inventory documented in `README.md`.
+- The reachable `who_am_i` call reported anonymous access, so the signed-in account's free tier could not be verified in this session.
+
+### Decisions
+
+- Stop at M1 and do not create the Vite site yet.
+- Record only verified kit details; leave the inventory pending until the account can be queried.
+
+## Entry 2 — 2026-12-01, 13:09 EST
+
+### Prompt
+
+> Continue my Campus Walk project at ~/Desktop/campus-walk.
+>
+> Complete the remaining M1 authentication check, then implement M2.
+>
+> **Polyfork setup**
+> - Investigate why who_am_i reports anonymous access after OAuth login.
+> - Verify the free account tier.
+> - Download the official University kit (university-959b66).
+> - Use free assets only.
+> - Never expose API keys or include them in the browser bundle.
+>
+> **M2 — Build the 3D campus**
+> - Initialize Vite and Three.js.
+> - Use the official Polyfork buildKit() and stage() functions.
+> - Inspect the provided full-scene recipe with 1,490 placements.
+> - Use get_terrain to create the campus ground.
+> - Use preview_scene to inspect the composition.
+> - Compose a beautiful, realistic low-poly university campus.
+> - Include all six required landmarks: Main Gate, Clock Tower Quad, Library, Science Hall, Student Union, and Athletic Field.
+> - Add connected walking paths, trees, benches, lamps, and landscaping using free matching assets.
+> - Use golden-hour lighting and shadows.
+> - Leave tone mapping off as instructed in the project brief.
+> - Optimize rendering performance for laptops and mobile devices.
+> - Provide a loading screen and clear asset-loading error messages.
+>
+> **Testing**
+> - Verify the campus renders correctly in Chrome.
+> - Check for missing assets and browser console errors.
+> - Test desktop and mobile viewport sizes.
+> - Measure rendering performance.
+> - Capture screenshots of the actual campus.
+>
+> **Documentation**
+> - Append this exact prompt and actual MCP calls to PROMPTS.md.
+> - Update PLAN.md and README.md.
+> - Record asset credits and licensing requirements.
+> - Do not invent test results or mark unfinished work complete.
+>
+> Do not modify my previous projects, purchase anything, or deploy yet.
+>
+> Stop after M2 and report the results, screenshots, performance, and any remaining issues.
+
+### Tools and actual MCP calls
+
+- Polyfork public MCP `tools/list` to inspect tool schemas.
+- Polyfork public MCP `tools/call`: `get_terrain({id: "university-959b66", flats: 12, scatter: 12})` returned that the kit has no terrain program and stands on floor tiles at y=0.
+- Polyfork public MCP `tools/call`: `preview_scene({ids: ["main-gate-arch-with-lodges-000000", "clock-tower-752081", "campus-bench-0d6036"]})` returned a preview for the latter two and skipped the invalid gate ID. A corrected call is pending.
+- Polyfork public MCP `tools/call`: `preview_scene({ids: ["main-gate-arch-with-738ddb", "clock-tower-752081", "campus-plaza-fountain-a0cab1", "campus-bench-0d6036", "campus-lamp-post-579291", "tree-in-pit-grate-ea8010", "bleacher-stand-run-1627c2", "library-book-stack-double-ce8d7f", "union-stage-with-backdrop-75320b"]})` returned a nine-asset preview with no skipped IDs. Opened and visually inspected it in Chrome.
+- Shell and Codex MCP CLI: inspected local project, connection settings, recipe, and kit download access.
+- Browser automation in Google Chrome 158: inspected desktop and mobile rendering, console, navigation, asset error behavior, screenshots, and frame timing.
+- `npm`: installed Vite and Three.js 0.180.0 and ran a production build.
+
+### Files changed
+
+- `PROMPTS.md`, `PLAN.md`, `README.md`, `.gitignore`, `package.json`, `package-lock.json`, `index.html`, `src/main.js`, `src/style.css`, `public/favicon.svg`, `public/vendor/` and `screenshots/`.
+- Local, Git-ignored files: `university-kit.zip` and extracted `public/kit/` runtime.
+
+### Results and decisions
+
+- The account endpoint requires an OAuth bearer; direct public MCP calls are anonymous even after Codex's OAuth login. The public `who_am_i` result cannot verify this account's tier.
+- The official kit zip returned HTTP 401 without account authentication. Asked the user to download it through their signed-in account without sharing credentials.
+- Use the kit's floor tiles for flat ground because `get_terrain` found no terrain program. Do not claim terrain generation occurred.
+- The user confirmed the signed-in account page says Free. The official 61-part zip downloaded through the browser. The exposed MCP client could not pass the stored OAuth bearer to `/mcp/account`, so account-specific `who_am_i` is still unverified; the anonymous response was caused by calling public `/mcp`.
+- Inspected the kit's 1,490-placement recipe and used official `buildKit()` and `stage()` with golden-hour lighting and no tone mapping. The flat ground and additional campus landmarks were built locally; extra benches, lamps, trees, and bleachers use free kit modules.
+- Disabling optional animated people removed two missing animation requests. Matching Three.js to Polyfork's documented 0.180.0 removed the shadow-map warning.
+- Final Chrome 158 check: 1440 × 900 desktop at median 33.3 ms/frame (~30 FPS), 71 draw calls, 1,113,151 rendered triangles; 390 × 844 viewport at median 33.3 ms/frame (~30 FPS), 59 draw calls, 1,111,962 triangles. Both had 0 console errors and 0 warnings. Screenshots are in `screenshots/`.
+- `npm run build` passed. All six route buttons updated their information cards. Temporarily removing `LAYOUT.json` showed the clear missing-kit notice; it was restored.
+- No purchase, deployment, or changes to previous projects were made.
+
+## Entry 3 — 2026-12-01, 13:27 EST
+
+### Prompt
+
+> Continue my Campus Walk project at ~/Desktop/campus-walk.
+>
+> Complete milestones M3 and M4 according to my professor's project brief.
+>
+> Inspect the existing implementation first. Preserve everything that already works.
+>
+> **M3 — Six waypoints**
+>
+> Create or verify waypoints.json with these six stops:
+>
+> 1. Main Gate
+> 2. Clock Tower Quad
+> 3. Library
+> 4. Science Hall
+> 5. Student Union
+> 6. Athletic Field
+>
+> Each waypoint must contain id, order, title, description, position, lookAt, kitPart, photo, and durationSec.
+>
+> Use actual Polyfork kit part IDs. Ensure the camera follows connected walking paths without passing through buildings or the ground.
+>
+> Implement smooth camera movement and rotation between stops.
+>
+> **M4 — Premium tour interface**
+>
+> - Create a polished, professional university-style interface.
+> - Add a welcome screen and Start Tour button.
+> - Display the current location, description, and stop number.
+> - Add Next, Back, and Restart Tour buttons.
+> - Support keyboard navigation.
+> - Add an interactive six-stop progress indicator.
+> - Add a campus minimap showing the current location.
+> - Allow visitors to jump directly to any stop.
+> - Support desktop and mobile screens.
+> - Respect reduced-motion accessibility preferences.
+> - Preserve golden-hour lighting and the official Polyfork assets.
+> - Clearly identify the campus as fictional unless actual campus information is provided.
+>
+> **Testing**
+>
+> - Verify all six stops in both
+
+### Tools used
+
+- Shell: inspected the existing project, local Polyfork kit files, route code, and documentation.
+- Official kit files: checked `CREDITS.txt` for six actual asset IDs and inspected `LAYOUT.json` and the kit's collision behavior.
+- Browser automation in Chrome 158: tested all six stops at desktop and mobile viewport sizes; sampled a normal route and camera height; tested keyboard shortcuts, progress and minimap jumps, Back, Next, Restart, reduced motion, photo loading, layout width, and console messages; captured scene photos and M4 screenshots.
+- `npm run build` and a Node validation check for waypoint fields, ordering, and official kit IDs.
+
+### Files changed
+
+- `PROMPTS.md`, `PLAN.md`, `README.md`, `waypoints.json`, `index.html`, `src/main.js`, `src/route.js`, `src/style.css`, six photos in `public/photos/`, and M4 screenshots in `screenshots/`.
+
+### Results and decisions
+
+- The testing sentence ended after “both” in the received prompt. Interpreted this as desktop and mobile viewport testing, consistent with the preceding requirement.
+- Six waypoint records now carry every required field. All six `kitPart` IDs match the official kit credits. Custom Science Hall, Student Union, and athletic-field geometry use representative kit parts at the corresponding landmarks.
+- Next and Back traverse connected route segments with eased view rotation. During guided travel the camera's horizontal position follows the route and its height clears the kit's tallest structure; direct jumps and Restart relocate immediately. The official kit's conservative ground collision hull marks the gate and some plaza props as blocked, so the guided view is elevated rather than eye-level.
+- The M4 interface has a welcome dialog, Start Tour, current stop details, controls, six interactive progress steps, minimap, direct jumps, keyboard shortcuts, fictional-campus labels, and reduced-motion behavior.
+- Chrome 158 desktop (1440 × 900) and mobile viewport (390 × 844): all six titles, active steps, photos, and camera positions checked. No horizontal overflow. Normal travel stayed above structures; reduced-motion travel was immediate. Direct jumps, Restart, Next, Back, progress, minimap, and keyboard shortcuts worked. Final console: 0 errors, 0 warnings. `npm run build` passed.
+- Scene-only stop photos replaced initial captures that included UI overlays. No purchase or deployment occurred. A real mobile device and independent accessibility audit remain untested.
+- Collision inspection found that the kit's `blocked()` hull treats the gate, bleachers, bus, and some interior modules as obstacles on the ground. Gate and tower waypoint anchors were moved to nearby clear positions. Guided travel tracks the connected route horizontally at a height above the kit's maximum bound; this is an elevated cinematic view and avoids geometry intersections.
+- Final direct progress/minimap/sidebar jumps and Restart snap to a destination without crossing intervening geometry; Next and Back animate along the route. On mobile, the final normal-motion direct jump reached the requested stop in one frame at a safe camera height.
+- Final `npm run build` passed; all six waypoint fields, official kit IDs, and photo paths were validated. The original zip and extracted kit remain Git-ignored.
+
+## Entry 4 — 2026-12-01, 18:13 EST
+
+### Prompt
+
+> Continue my Campus Walk project at ~/Desktop/campus-walk.
+>
+> Complete the final improvements and milestone M5.
+>
+> **Walking experience**
+> - Add an eye-level walking mode that follows safe campus paths.
+> - Prevent the camera from passing through buildings or the ground.
+> - Preserve the existing elevated cinematic tour as an optional view.
+> - Make walking mode the default if it works reliably.
+> - Preserve all six stops, minimap, navigation, photos, and accessibility features.
+>
+> **Final testing**
+> - Test every waypoint and camera mode.
+> - Test desktop and mobile layouts.
+> - Verify keyboard navigation and reduced-motion support.
+> - Check asset loading and browser console errors.
+> - Run the production build.
+> - Record actual test results and limitations.
+>
+> **Required deliverables**
+> - PROMPTS.md: complete chronological prompt history, including actual MCP calls.
+> - README.md: project overview, actual screenshot, live URL, setup instructions, Polyfork credits, licensing, and known issues.
+> - PLAN.md: completed milestones, dates, asset list, risks, and changelog.
+> - Complete project source code.
+>
+> **Deployment**
+> - Check that Polyfork's license permits distributing the required assets in the public repository. If not, use an approved asset delivery method.
+> - Scan the project and prompt history for API keys and private information.
+> - Create a public GitHub repository named campus-walk.
+> - Commit and push the project.
+> - Deploy using GitHub Pages for free.
+> - Configure Vite's base path and verify all assets load on the deployed website.
+> - Test the public URL at desktop and mobile viewport sizes.
+> - Do not claim physical phone testing unless it actually occurred.
+>
+> Use free services only. Do not modify my previous projects or expose credentials.
+>
+> Report the public GitHub repository, live website URL, test results, and any remaining issues.
+
+### Tools used
+
+- Shell: inspected the existing project, Git state, official downloaded `LICENSE.txt`, and camera code.
+- GitHub connector: capability discovery. Further actual calls and results will be appended below.
+
+### Files changed
+
+- `PROMPTS.md` (this entry). Further changes will be recorded below.
+
+### Results and decisions
+
+- The official kit license allows websites but restricts redistribution of ES modules and raw assets. A public repository or Pages artifact must not contain the downloaded `.mjs` kit files. Confirm the final delivery design against the current official license before publishing.
+
+### M5 activity log (2026-12-01, EST)
+
+- Actual connected GitHub MCP call: `github_get_profile({})` returned the signed-in account name `allantrinidad-dot`; the private profile email was not copied into this repository. Capability discovery found no connected create-repository or Pages settings tool, so the authorized GitHub CLI device login was used for publication.
+- No new Polyfork MCP calls were needed for M5. Earlier actual `who_am_i`, `list_kits`, `get_kit`, `get_terrain`, and `preview_scene` calls and their results are recorded in Entries 1–2 above. The downloaded official `LICENSE.txt` and current Polyfork licensing page were checked for the public asset decision.
+- Tools: shell, GitHub CLI, connected GitHub MCP, Chrome browser automation, Node screenshot transfer, Vite build and preview, and official Polyfork kit `blocked()` in the local development scene.
+- Files changed: `waypoints.json`, `src/route.js`, `src/main.js`, `src/style.css`, `index.html`, `vite.config.js`, `package.json`, `package-lock.json`, `scripts/verify-public-build.mjs`, `.github/workflows/deploy.yml`, `public/assets/`, `public/vendor/addons/loaders/GLTFLoader.js`, `ASSET_CREDITS.md`, `screenshots/m5-walking-library.png`, `README.md`, `PLAN.md`, and `PROMPTS.md`.
+- Decision: serve official Polyfork CC BY 4.0 GLBs with attribution on the public site. Keep the Polyfork source ES modules and download zip ignored locally. Walking view follows a fixed paved route at 1.78 m; cinematic view remains available. Route samples were moved until the official kit collision checker returned zero blocked points across 236 one-metre samples.
+- Local production build passed and the preview loaded the public mesh scene. A 390 × 844 Chrome viewport check opened all six stops with loaded photos and 1.78 m camera height. A desktop walking screenshot was captured. Public URL checks and final repository state will be recorded after publication.
