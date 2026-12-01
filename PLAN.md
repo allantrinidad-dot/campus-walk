@@ -39,17 +39,19 @@
 
 ## M5 — walking view and release (2026-12-01)
 
-**Status:** Walking view and license-safe release build implemented. Publication and live verification are recorded below when complete.
+**Status:** Complete; public repository and GitHub Pages verified on 2026-12-01.
 
 - Added a 1.78 m walking camera constrained to the connected promenade; cinematic orbit remains available by button or V.
 - Moved the Library and Science Hall anchors away from walls, placed Athletic Field beside the track, and shifted the north promenade around the kit's conservative collision hull. Polyfork `blocked()` returned zero hits at 236 one-metre route samples in the local `buildKit()` scene.
 - Published asset design: official CC BY 4.0 `scene.glb` and seven matching free GLBs in `public/assets/`, with individual credits in `ASSET_CREDITS.md` and a distributable attribution file. The downloaded `.mjs` kit and zip remain ignored and are removed from build output.
 - Vite base path is `/campus-walk/`. A Pages workflow builds, checks, and deploys `dist/` from `main` using free GitHub Actions and Pages.
 - The production build and local Chrome preview loaded the public GLBs. A desktop walking screenshot is at `screenshots/m5-walking-library.png`. The mobile viewport six-stop check reported 1.78 m camera height at every stop.
+- Public repository: https://github.com/allantrinidad-dot/campus-walk . GitHub Pages: https://allantrinidad-dot.github.io/campus-walk/ . The `Deploy Campus Walk` Actions run 46770541686 passed. The public page loaded the scene and photos at 1440 × 900 and 390 × 844 with no console errors or warnings.
 
 ### Asset and licensing risk
 
 - The public scene GLB is about 51 MB, so first load can be slow on a limited connection. Its source modules cannot be redistributed, and the build verifier removes them.
+- GitHub warns that the scene GLB is just above its recommended 50 MB file size. The push succeeded. The Pages workflow completed with an advisory that some pinned Actions target Node 20, which GitHub currently runs on Node 24.
 - The path audit samples the kit's 2D conservative collision map at one-metre spacing; it is not a continuous 3D collision proof. A physical mobile device has not been tested.
 
 ### Changelog
