@@ -263,3 +263,55 @@
 - Final publication: `gh repo create campus-walk --public --source=. --remote=origin --push` created https://github.com/allantrinidad-dot/campus-walk. `gh api -X POST repos/allantrinidad-dot/campus-walk/pages -f build_type=workflow` enabled Pages. GitHub Actions run 46770541686 passed, and the live URL is https://allantrinidad-dot.github.io/campus-walk/ .
 - Public URL tested in Chrome automation at 1440 × 900 and 390 × 844. The CC BY scene and tested stop photos loaded, with no horizontal overflow and 0 browser console errors or warnings. The physical phone was not tested. GitHub gave a recommended-size warning for the 51 MB GLB; the Pages workflow gave a Node 20 deprecation advisory for pinned Actions, but both push and deployment succeeded.
 - Before commit, 24 text files were scanned for GitHub token formats, API key patterns, private-key markers, and private email: 0 matches. Staged paths excluded the original kit `.mjs`, downloaded zip, and `.env`; `.gitignore` was checked for each. The commit uses GitHub’s noreply author address.
+
+## Entry 5 — 2026-12-02, 09:41 EST
+
+### Prompt
+
+> Upgrade my existing Campus Walk project at ~/Desktop/campus-walk with an animated third-person character.
+>
+> Create a custom low-poly student avatar with casual clothing, sneakers, and a backpack that matches the Polyfork campus style.
+>
+> Requirements:
+> - Use a real animated 3D character inside the Three.js scene, not a flat image or GIF.
+> - Implement smooth walking and idle animations.
+> - Make the character follow the existing safe campus paths.
+> - Rotate the character naturally when changing direction.
+> - Synchronize walking speed with leg animation.
+> - Add a smooth third-person camera that follows behind the character.
+> - Make third-person character mode the default.
+> - Preserve first-person walking and cinematic modes.
+> - Preserve all six stops, descriptions, minimap, photos, and navigation.
+> - Prevent the character from walking through buildings.
+> - Support desktop and mobile browsers.
+> - Use original or freely licensed assets only.
+>
+> Test all six stops, character animations, camera transitions, performance, and mobile layouts.
+>
+> Update README.md, PLAN.md, and PROMPTS.md with actual changes and test results.
+>
+> Commit, push, and deploy to the existing GitHub Pages website.
+>
+> Do not modify my other projects or purchase anything.
+
+### Tools used
+
+- Shell: inspected clean Git state, prior milestone plan, project instructions, route, camera, interface, and deployment workflow.
+- Further actual tools and results will be recorded below.
+
+### Files changed
+
+- `PROMPTS.md` (this entry); further changes will be recorded below.
+
+### Results and decisions
+
+- M5 was complete and deployed. The existing fixed route and official kit collision audit provide the movement constraint for the student avatar.
+
+### M6 activity log (2026-12-02, EST)
+
+- Actual MCP calls: `mcp__playwright__browser_navigate`, `browser_click`, `browser_evaluate`, `browser_resize`, `browser_press_key`, `browser_emulate_media`, and `browser_take_screenshot` tested the local production preview and official-kit development page. `mcp__node_repl__js` saved the two actual browser screenshots to the project. No new Polyfork MCP call was required; the local official `buildKit()` collision checker was run through the development page.
+- Other tools: shell inspection, `npm run build`, Vite preview/dev servers, `apply_patch`, Git, and GitHub CLI for the authorized deployment.
+- Files changed: `src/avatar.js`, `src/main.js`, `index.html`, `README.md`, `PLAN.md`, `PROMPTS.md`, and `screenshots/m6-third-person-desktop.png` and `screenshots/m6-third-person-mobile.png`.
+- Decision: construct the student from original Three.js meshes, avoiding an external character license and asset-loading cost. Keep position constrained to the audited route; use distance-driven limb motion and damped heading. The camera trails the route with a small side offset, with a longer, higher framing on narrow screens.
+- Results: all six third-person stops at 1440 × 900 and 390 × 844 showed a loaded scene and photo with no horizontal overflow. W held for 0.9 s moved 3.11 m and advanced the stride phase 12.621 radians; it returned to idle after release. Heading changed from 0.337 to 1.570 radians through a path corner. V cycled through third-person, first-person, and cinematic modes; reduced-motion navigation was immediate. A guided trip animated during travel and returned to idle. The official kit route audit found 0 blocked samples of 236. `npm run build` passed. At Student Union, 90-frame desktop and mobile viewport samples each measured 16.7 ms median and 17.6 ms p95. The final public deployment check will be appended after publishing.
+- A separate 90-frame desktop sample while walking from Main Gate measured 16.7 ms median, 17.7 ms p95, 83 draw calls, and 44,080 triangles. The final local preview console had 0 errors and warnings. Twenty-five text files were scanned for token, API-secret, private-key, and private-email patterns with 0 hits; ignored kit modules, zip, and `.env` were verified excluded from Git.

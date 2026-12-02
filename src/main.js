@@ -1,5 +1,6 @@
 import waypoints from '../waypoints.json';
 import { routeLegs, routeBetween, routeLength, pointOnRoute } from './route.js';
+import { createStudentAvatar } from './avatar.js';
 import './style.css';
 const appBase = new URL(import.meta.env.BASE_URL, location.origin);
 const staticUrl = path => new URL(path.replace(/^\//, ''), appBase).href;
@@ -23,7 +24,7 @@ const sceneName = document.querySelector('#scene-name');
 const stops = waypoints;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const mobile = matchMedia('(max-width: 760px)').matches;
+let mobile = matchMedia('(max-width: 760px)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.7));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -45,10 +46,18 @@ let cameraFloorY = 16;
 let azimuth = Math.PI * .2, elevation = .72, distance = mobile ? 103 : 92;
 let targetAzimuth = azimuth, targetElevation = elevation, targetDistance = distance;
 let kitPlace = null, kitLook = null, publicKitScene = null, activeStop = -1;
-let viewMode = 'walking';
+let viewMode = 'third-person';
 let walkRoute = routeLegs.flatMap((leg, index) => index ? leg.slice(1) : leg);
 let walkDistance = 0;
 let walkYaw = 0, walkPitch = 0;
+const student = createStudentAvatar(THREE);
+scene.add(student.root);
+let avatarHeading = 0;
+let avatarState = { phase: 0, walkWeight: 0, state: 'idle' };
+let previousAvatarX = focus.x, previousAvatarZ = focus.z;
+let avatarTeleport = true;
+let cameraSnap = true;
+const followLook=new THREE.Vector3(focus.x,1.45,focus.z);
 let lastFrame = performance.now();
 let elapsedTime = 0;
 const mat = (color, roughness = 1) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -310,16 +319,27 @@ function nearestWalkDistance(x,z){
   return best;
 }
 function syncWalkToFocus(){walkDistance=nearestWalkDistance(focus.x,focus.z)}
+const viewOrder=['third-person','walking','cinematic'];
+const viewNames={'third-person':'Third-person',walking:'First-person',cinematic:'Cinematic'};
 function setViewMode(mode){
+  const previousMode=viewMode;
   viewMode=mode;
+  walkYaw=0;walkPitch=0;
   syncWalkToFocus();
+  if(previousMode==='cinematic'&&mode!=='cinematic'&&!tourMotion){
+    const [x,z]=pointOnRoute(walkRoute,walkDistance);
+    focus.set(x,.05,z);targetFocus.copy(focus);
+    avatarTeleport=true;
+  }
   const button=document.querySelector('#view-toggle');
-  button.textContent=mode==='walking'?'Cinematic view':'Walking view';
-  button.setAttribute('aria-label',`Switch to ${mode==='walking'?'cinematic':'walking'} view`);
+  const next=viewOrder[(viewOrder.indexOf(mode)+1)%viewOrder.length];
+  button.textContent=`${viewNames[next]} view`;
+  button.setAttribute('aria-label',`Switch to ${viewNames[next].toLowerCase()} view`);
   document.querySelector('#app').dataset.view=mode;
-  announcement.textContent=`${mode==='walking'?'Walking':'Cinematic'} view selected.`;
+  cameraSnap=reducedMotion.matches||previousMode==='cinematic';
+  announcement.textContent=`${viewNames[mode]} view selected.`;
 }
-document.querySelector('#view-toggle').addEventListener('click',()=>setViewMode(viewMode==='walking'?'cinematic':'walking'));
+document.querySelector('#view-toggle').addEventListener('click',()=>setViewMode(viewOrder[(viewOrder.indexOf(viewMode)+1)%viewOrder.length]));
 function selectStop(i,{instant=false}={}){
   if(i<0||i>=stops.length)return;
   const from=activeStop;
@@ -333,6 +353,7 @@ function selectStop(i,{instant=false}={}){
   } else if(instant || reducedMotion.matches || from<0 || (from===i&&!tourMotion)){
     tourMotion=null;focus.set(...stop.position);targetFocus.copy(focus);
     lookTarget.set(...stop.lookAt);targetLookTarget.copy(lookTarget);
+    avatarTeleport=true;cameraSnap=true;
   } else {
     const prior=tourMotion;
     const base=routeBetween(prior?.to??from,i);
@@ -369,7 +390,7 @@ document.querySelector('#restart-tour').addEventListener('click',()=>selectStop(
 let dragging=false,px=0,py=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>dragging=false);
-canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(viewMode==='walking'){walkYaw-=(e.clientX-px)*.005;walkPitch=THREE.MathUtils.clamp(walkPitch-(e.clientY-py)*.004,-.45,.45)}else{targetAzimuth-=(e.clientX-px)*.005;targetElevation=THREE.MathUtils.clamp(targetElevation+(e.clientY-py)*.004,.23,1.28)}px=e.clientX;py=e.clientY});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(viewMode!=='cinematic'){walkYaw-=(e.clientX-px)*.005;if(viewMode==='third-person')walkYaw=THREE.MathUtils.clamp(walkYaw,-.75,.75);walkPitch=THREE.MathUtils.clamp(walkPitch-(e.clientY-py)*.004,-.45,.45)}else{targetAzimuth-=(e.clientX-px)*.005;targetElevation=THREE.MathUtils.clamp(targetElevation+(e.clientY-py)*.004,.23,1.28)}px=e.clientX;py=e.clientY});
 canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.04,15,135)},{passive:false});
 const keys=new Set();
 addEventListener('keydown',e=>{
@@ -380,18 +401,18 @@ addEventListener('keydown',e=>{
   if(e.code==='ArrowRight'||e.code==='KeyN'){e.preventDefault();selectStop(Math.min(activeStop+1,stops.length-1));return}
   if(e.code==='ArrowLeft'||e.code==='KeyB'){e.preventDefault();selectStop(Math.max(activeStop-1,0));return}
   if(e.code==='KeyR'){e.preventDefault();selectStop(0,{instant:true});return}
-  if(e.code==='KeyV'){e.preventDefault();setViewMode(viewMode==='walking'?'cinematic':'walking');return}
+  if(e.code==='KeyV'){e.preventDefault();setViewMode(viewOrder[(viewOrder.indexOf(viewMode)+1)%viewOrder.length]);return}
   if(/^Digit[1-6]$/.test(e.code)){e.preventDefault();selectStop(Number(e.code.at(-1))-1,{instant:true});return}
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(e.code)){tourMotion=null;keys.add(e.code);e.preventDefault()}
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 document.querySelectorAll('[data-move]').forEach(b=>{const m={left:'KeyA',right:'KeyD',forward:'KeyW',back:'KeyS'}[b.dataset.move];b.addEventListener('pointerdown',e=>{tourMotion=null;keys.add(m);e.preventDefault()});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys.delete(m))});
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function resize(){const w=innerWidth,h=innerHeight;mobile=w<=760;renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:1.7));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function animate(){
   requestAnimationFrame(animate);
   const now=performance.now(),delta=Math.min((now-lastFrame)/1000,.05);lastFrame=now;elapsedTime+=delta;
   if(tourMotion){
-    tourMotion.progress=Math.min(tourMotion.total,tourMotion.progress+delta*14);
+    tourMotion.progress=Math.min(tourMotion.total,tourMotion.progress+delta*(viewMode==='cinematic'?14:4.2));
     const here=pointOnRoute(tourMotion.points,tourMotion.progress);
     const ahead=pointOnRoute(tourMotion.points,Math.min(tourMotion.total,tourMotion.progress+7));
     focus.set(here[0],.05,here[1]);targetFocus.copy(focus);
@@ -405,8 +426,8 @@ function animate(){
       announcement.textContent=`Arrived at ${stop.title}.`;
     }
   }
-  const speed=delta*13;
-  if(viewMode==='walking'&&!tourMotion){
+  const speed=delta*(viewMode==='cinematic'?13:3.4);
+  if(viewMode!=='cinematic'&&!tourMotion){
     if(keys.has('KeyW')||keys.has('ArrowUp'))walkDistance+=speed;
     if(keys.has('KeyS')||keys.has('ArrowDown'))walkDistance-=speed;
     walkDistance=THREE.MathUtils.clamp(walkDistance,0,routeLength(walkRoute));
@@ -414,6 +435,7 @@ function animate(){
     focus.set(wx,.05,wz);targetFocus.copy(focus);
     if(keys.has('KeyA'))walkYaw+=delta*1.4;
     if(keys.has('KeyD'))walkYaw-=delta*1.4;
+    if(viewMode==='third-person')walkYaw=THREE.MathUtils.clamp(walkYaw,-.75,.75);
   }
   if(viewMode==='cinematic'){
   if(keys.has('KeyW')||keys.has('ArrowUp')){targetFocus.x-=Math.sin(azimuth)*speed;targetFocus.z-=Math.cos(azimuth)*speed}
@@ -423,6 +445,24 @@ function animate(){
   targetFocus.x=THREE.MathUtils.clamp(targetFocus.x,-65,70);targetFocus.z=THREE.MathUtils.clamp(targetFocus.z,-60,60);
   }
   if(!tourMotion)focus.lerp(targetFocus,reducedMotion.matches?1:.055);
+  const moved=avatarTeleport?0:Math.hypot(focus.x-previousAvatarX,focus.z-previousAvatarZ);
+  const avatarSpeed=delta>0?moved/delta:0;
+  const destination=stops[activeStop];
+  let desiredHeading=avatarHeading;
+  if(moved>.002)desiredHeading=Math.atan2(focus.x-previousAvatarX,focus.z-previousAvatarZ);
+  else if(destination&&Math.hypot(destination.position[0]-focus.x,destination.position[2]-focus.z)<.7){
+    const next=pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+2));
+    const prior=pointOnRoute(walkRoute,Math.max(0,walkDistance-2));
+    const dx=next[0]-focus.x||focus.x-prior[0],dz=next[1]-focus.z||focus.z-prior[1];
+    if(Math.hypot(dx,dz)>.01)desiredHeading=Math.atan2(dx,dz);
+  }
+  const headingDelta=Math.atan2(Math.sin(desiredHeading-avatarHeading),Math.cos(desiredHeading-avatarHeading));
+  avatarHeading+=headingDelta*(reducedMotion.matches||avatarTeleport?1:1-Math.exp(-delta*8));
+  student.root.position.set(focus.x,.05,focus.z);
+  student.root.rotation.y=avatarHeading;
+  student.root.visible=viewMode==='third-person';
+  avatarState=student.update(delta,student.root.visible?avatarSpeed:0,reducedMotion.matches);
+  previousAvatarX=focus.x;previousAvatarZ=focus.z;avatarTeleport=false;
   azimuth=THREE.MathUtils.lerp(azimuth,targetAzimuth,reducedMotion.matches?1:.08);
   elevation=THREE.MathUtils.lerp(elevation,targetElevation,reducedMotion.matches?1:.08);
   distance=THREE.MathUtils.lerp(distance,targetDistance,reducedMotion.matches?1:.06);
@@ -430,7 +470,20 @@ function animate(){
   const flat=distance*Math.cos(elevation);
   const routeBlend=tourMotion?Math.min(1,tourMotion.progress/3,(tourMotion.total-tourMotion.progress)/3):0;
   const orbitX=focus.x+Math.sin(azimuth)*flat,orbitZ=focus.z+Math.cos(azimuth)*flat;
-  if(viewMode==='walking'){
+  if(viewMode==='third-person'){
+    const backwards=keys.has('KeyS')||keys.has('ArrowDown');
+    const trail=tourMotion?pointOnRoute(tourMotion.points,Math.max(0,tourMotion.progress-(mobile?7:5.2))):pointOnRoute(walkRoute,THREE.MathUtils.clamp(walkDistance+(backwards?7:-(mobile?7:5.2)),0,routeLength(walkRoute)));
+    const routeAhead=tourMotion?pointOnRoute(tourMotion.points,Math.min(tourMotion.total,tourMotion.progress+2)):pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+2));
+    const pathX=focus.x-trail[0]||routeAhead[0]-focus.x,pathZ=focus.z-trail[1]||routeAhead[1]-focus.z;
+    const pathLength=Math.hypot(pathX,pathZ)||1;
+    const follow=new THREE.Vector3(trail[0]-pathZ/pathLength*.8,mobile?3.7:3.25,trail[1]+pathX/pathLength*.8);
+    if(Math.hypot(trail[0]-focus.x,trail[1]-focus.z)<1.2){follow.x=focus.x-pathX/pathLength*(mobile?7:5.2)-pathZ/pathLength*.8;follow.z=focus.z-pathZ/pathLength*(mobile?7:5.2)+pathX/pathLength*.8}
+    camera.position.lerp(follow,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*5.5));
+    const sight=new THREE.Vector3(focus.x+Math.sin(walkYaw)*3,(mobile?.7:1.45)+Math.sin(walkPitch)*2.5,focus.z+Math.cos(walkYaw)*3-3);
+    followLook.lerp(sight,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*8));
+    camera.lookAt(followLook);
+    cameraSnap=false;
+  }else if(viewMode==='walking'){
     camera.position.set(focus.x,1.78,focus.z);
     const ahead=tourMotion?pointOnRoute(tourMotion.points,Math.min(tourMotion.total,tourMotion.progress+3)):pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+3));
     const stop=stops[activeStop];
@@ -447,7 +500,7 @@ function animate(){
   minimumCameraY=Math.min(minimumCameraY,camera.position.y);
   updateMinimap(focus.x,focus.z);
   kitPlace?.tick(elapsedTime);kitLook?.update();renderer.render(scene,camera);
-  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,viewMode,cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
+  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,viewMode,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
 }
 async function boot(){
   campusBase();mergeStatic();progress.style.width='28%';

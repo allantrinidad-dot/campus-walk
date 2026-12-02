@@ -1,6 +1,6 @@
 # Campus Walk
 
-A 3D interactive tour of a **fictional university**, built with Vite, Three.js, and Polyfork's free [University kit](https://polyfork.dev/kit/university-959b66) (`university-959b66`). Milestones M1–M5 are implemented. Public repository: https://github.com/allantrinidad-dot/campus-walk . Live site: https://allantrinidad-dot.github.io/campus-walk/ .
+A 3D interactive tour of a **fictional university**, built with Vite, Three.js, and Polyfork's free [University kit](https://polyfork.dev/kit/university-959b66) (`university-959b66`). Milestones M1–M6 are implemented. Public repository: https://github.com/allantrinidad-dot/campus-walk . Live site: https://allantrinidad-dot.github.io/campus-walk/ .
 
 ## Run locally
 
@@ -14,9 +14,9 @@ The deployable build uses official CC BY 4.0 Polyfork GLBs in `public/assets/`; 
 
 ## Tour
 
-Six stops: Main Gate, Clock Tower Quad, Library, Science Hall, Student Union, and Athletic Field. Choose **Start Tour** on the welcome screen. Next and Back follow a connected route; the sidebar, six-stop progress indicator, minimap pins, and number keys jump straight to a stop. Restart returns to Main Gate. Drag to look, scroll to zoom, and use WASD to move; mobile has on-screen movement buttons. Arrow Right / N goes forward, Arrow Left / B goes back, R restarts, and 1–6 jump to a stop. Tab and Enter work with the controls.
+Six stops: Main Gate, Clock Tower Quad, Library, Science Hall, Student Union, and Athletic Field. Choose **Start Tour** on the welcome screen. Next and Back follow a connected route; the sidebar, six-stop progress indicator, minimap pins, and number keys jump straight to a stop. Restart returns to Main Gate. W/S move along the path, A/D and dragging look around, and mobile has on-screen movement buttons. Cinematic view supports free camera movement and scroll zoom. Arrow Right / N goes forward, Arrow Left / B goes back, R restarts, and 1–6 jump to a stop. Tab and Enter work with the controls.
 
-The stop data lives in [`waypoints.json`](waypoints.json). `position` is the ground anchor, `lookAt` is the landmark, and `kitPart` is an official asset ID. Walking view is the default: W/S or the on-screen arrows follow a fixed paved route at 1.78 m, A/D and dragging turn the view, and the camera cannot leave that route. **Cinematic view** provides the earlier elevated orbit. Press V to switch views. Next and Back animate along connected paths; direct stop jumps relocate instantly. Arrow Right/N and Arrow Left/B change stops, R restarts, and 1–6 jump to a stop. Reduced-motion preference makes stop changes immediate.
+The stop data lives in [`waypoints.json`](waypoints.json). `position` is the ground anchor, `lookAt` is the landmark, and `kitPart` is an official asset ID. **Third-person view is the default:** an original low-poly student with a hoodie, sneakers, and backpack walks the fixed paved route while the camera follows behind. W/S or on-screen arrows move along the route; A/D and dragging look around. Press V or the view button to cycle through third-person, first-person walking at 1.78 m, and the elevated cinematic view. Next and Back animate along connected paths; direct stop jumps relocate instantly. Arrow Right/N and Arrow Left/B change stops, R restarts, and 1–6 jump to a stop. Reduced-motion preference makes stop changes immediate and disables avatar motion animation.
 
 Connected paths, trees, benches, lamps, planting, and the field extend the official scene. Science Hall, Student Union, and the athletic field are custom low-poly geometry; the gate, clock tower, and detailed quad come from the Polyfork kit. Free kit parts representing the library, science, union, and field are placed near their corresponding custom landmarks.
 
@@ -43,7 +43,7 @@ Tested in Google Chrome 158 on macOS through browser automation. `npm run build`
 | 1440 × 900 desktop | 33.3 ms | 35.1 ms | 30 | 71 | 1,113,151 |
 | 390 × 844 mobile viewport | 33.3 ms | 34.9 ms | 30 | 59 | 1,111,962 |
 
-These are measurements in the browser automation environment, not guarantees for other laptops or phones. Rendering uses merged static geometry, reduced pixel ratio and shadow resolution on narrow screens, no optional animated people, and no tone mapping. A real mobile device has not been tested.
+These are measurements in the browser automation environment, not guarantees for other laptops or phones. At M2, rendering used merged static geometry, reduced pixel ratio and shadow resolution on narrow screens, no optional kit people, and no tone mapping. The original student avatar was added in M6. A real mobile device has not been tested.
 
 Screenshots of the actual running campus: [desktop](screenshots/campus-desktop.png), [mobile viewport](screenshots/campus-mobile.png), [Main Gate stop](screenshots/campus-main-gate.png).
 
@@ -70,3 +70,11 @@ Actual walking-view screenshot: [Library at desktop size](screenshots/m5-walking
 Known limits: The path collision audit uses Polyfork’s conservative 2D collision data at one-metre intervals, not full 3D swept collision against every triangle. The public GLB build relies on the same fixed route. A physical phone and an independent accessibility audit have not been tested. The signed-in account page showed Free, while account-specific Polyfork MCP `who_am_i` remained unavailable through the public endpoint.
 
 The public [GitHub Pages site](https://allantrinidad-dot.github.io/campus-walk/) was opened after deployment at 1440 × 900 and 390 × 844. The official scene, Library and Student Union stop photos, and walking interface loaded with no horizontal overflow or browser console errors or warnings. The deployment workflow passed. GitHub warned that the 51 MB source GLB exceeds its recommended 50 MB file size; this may increase clone time and first-load time. The workflow also emitted a Node 20 deprecation advisory for its pinned Actions, although deployment succeeded.
+
+## M6 animated student (2026-12-02)
+
+The avatar in [`src/avatar.js`](src/avatar.js) is original Three.js geometry, so it needs no third-party character license or extra asset download. Its jointed legs and arms use a distance-based stride cycle: a 0.9-second W hold moved it 3.11 m and advanced the leg phase 12.621 radians, consistent with the configured 1.55 m stride. Releasing W returned the avatar to idle. A route-corner check changed heading smoothly from 0.337 to 1.570 radians while walking. Direct stop jumps reset movement so they do not trigger a walk animation. The follow camera uses a route-based trail and smooth position and look tracking; direct jumps snap the camera to avoid a sweep across buildings.
+
+In local Chrome production preview, all six stops showed the avatar, loaded photos, and no horizontal overflow at both 1440 × 900 and 390 × 844. The V key cycled through all three views; the avatar hid in first-person and cinematic views. A guided Main Gate–Clock Tower trip animated the avatar, then returned to idle on arrival. Emulated reduced motion made navigation immediate. The local official kit's conservative collision data found **0 blocked samples across 236 one-metre route samples**. At Student Union, 90 animation frames measured 16.7 ms median and 17.6 ms p95 at both viewport sizes; the third-person scene rendered 44 draw calls and 10,683 triangles on desktop, and 42 calls and 8,084 triangles on the mobile viewport. While the avatar walked from Main Gate, a separate 90-frame desktop sample measured 16.7 ms median, 17.7 ms p95, 83 draw calls, and 44,080 triangles. These are automation-browser measurements, not physical-device guarantees.
+
+Actual screenshots: [third-person desktop](screenshots/m6-third-person-desktop.png) and [mobile viewport](screenshots/m6-third-person-mobile.png). The mobile details card covers the avatar's lower body while keeping its head and backpack visible. A physical phone and full 3D collision sweep remain untested.
