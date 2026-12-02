@@ -21,7 +21,7 @@
     </div>
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Campus Walk home"><span class="brand-icon">✦</span><span>campus<span class="brand-light">walk</span></span></a>
-      <div class="top-right"><button id="view-toggle" type="button" aria-label="Switch to first-person view">First-person view</button><span class="live-dot"></span><span>GOLDEN HOUR · FICTIONAL CAMPUS</span></div>
+      <div class="top-right"><button id="tour-mode" type="button" aria-label="Start the guided tour">Guided tour</button><button id="view-toggle" type="button" aria-label="Switch to first-person view">First-person view</button><span class="live-dot"></span><span>GOLDEN HOUR · FICTIONAL CAMPUS</span></div>
     </header>
     <aside class="sidebar">
       <p class="eyebrow">THE INTERACTIVE TOUR · FICTIONAL CAMPUS</p>
@@ -33,14 +33,14 @@
     </aside>
     <div class="scene-label"><span class="label-line"></span><span id="scene-name">THE UNIVERSITY</span><span class="label-line"></span></div>
     <div class="compass"><span>N</span><div class="compass-arrow">↑</div></div>
-    <div class="controls"><span>W/S FOLLOW THE PATH</span><span class="control-divider"></span><span>A/D LOOK AROUND</span><span class="control-divider"></span><span>V SWITCHES VIEW</span></div>
+    <div class="controls"><span>WASD EXPLORE · SHIFT RUN</span><span class="control-divider"></span><span>DRAG TO LOOK</span><span class="control-divider"></span><span>G GUIDED TOUR · V VIEW</span></div>
     <div id="asset-notice" class="asset-notice" role="alert" hidden></div>
     <div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
       <div class="welcome-card">
         <p class="eyebrow">A PLACE TO EXPLORE · FICTIONAL UNIVERSITY</p>
         <h2 id="welcome-title">Your campus journey<br><em>starts here.</em></h2>
-        <p>Follow a student along connected campus paths through six landmark stops, from the main gate to the athletic field.</p>
-        <button id="start-tour" class="primary-button">Start Tour <span aria-hidden="true">→</span></button>
+        <p>Explore the fictional campus freely, or take a guided walk through all six landmark stops.</p>
+        <div class="welcome-actions"><button id="start-tour" class="primary-button">Start Exploring <span aria-hidden="true">→</span></button><button id="start-guided" type="button">Guided Tour</button></div>
         <div class="welcome-foot"><span>06 STOPS</span><span>ABOUT 4 MINUTES</span><span>MOVE AT YOUR OWN PACE</span></div>
         <small>This is a fictional campus tour. Buildings and descriptions do not represent a real university.</small>
       </div>
@@ -50,6 +50,7 @@
       <div id="minimap-surface" class="minimap-surface"><svg id="minimap-lines" viewBox="0 0 160 110" aria-hidden="true"></svg><div id="minimap-pins"></div><span id="minimap-current" aria-hidden="true"></span></div>
     </aside>
     <section id="tour-panel" class="tour-panel" aria-labelledby="card-title" hidden>
+      <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true">Hide details</button><span id="compact-stop" class="compact-stop" hidden></span>
       <div class="tour-photo-wrap"><img id="card-photo" alt="" loading="lazy" /><span class="photo-tag">CAMPUS WALK</span></div>
       <div class="tour-content"><div class="tour-meta"><span id="card-index" class="eyebrow"></span><span id="tour-status">EXPLORE THIS STOP</span></div><h2 id="card-title"></h2><p id="card-copy"></p>
         <div id="tour-progress" class="tour-progress" aria-label="Tour progress"></div>
@@ -57,7 +58,7 @@
       </div>
     </section>
     <div id="tour-announcement" class="sr-only" aria-live="polite"></div>
-    <div class="mobile-controls" aria-label="Walking controls"><button data-move="left" aria-label="Look left">←</button><button data-move="forward" aria-label="Walk forward">↑</button><button data-move="back" aria-label="Walk backward">↓</button><button data-move="right" aria-label="Look right">→</button></div>
+    <div class="mobile-controls" aria-label="Free-roam controls"><div id="joystick" class="joystick" role="application" aria-label="Move character in any direction"><span id="joystick-knob"></span></div><button id="mobile-run" type="button" aria-label="Hold to run">RUN</button></div>
   </div>
   <script type="importmap">{"imports":{"three":"%BASE_URL%vendor/three.module.js","three/addons/":"%BASE_URL%vendor/addons/"}}</script>
   <script type="module" src="/src/main.js"></script>

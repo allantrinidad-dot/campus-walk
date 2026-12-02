@@ -76,6 +76,21 @@
 
 - 2026-12-02: M6 original student model, route-synced animation, third-person follow camera, and three-view switcher.
 
+## M7 — open-world free roam (2026-12-02)
+
+**Status:** Implemented and local production-preview tested; deployment verification will be recorded after publication.
+
+- Default third-person mode now moves freely across the accessible campus with camera-relative WASD, Shift run, acceleration and damping, smooth heading, and distance-synced walk/run cycles. First-person and elevated cinematic views remain selectable.
+- Added ground-level collision for custom buildings, walls, trees, benches, lamps, signs, and official kit meshes, with spatial indexing, small movement steps, wall sliding, and finite campus bounds. In production, the shapes are built at load time from CC BY GLB geometry; local development uses the official `buildKit()` placement boxes. A blocker closes the narrow library issue-desk gate. The follow camera shortens its distance when an obstacle enters its line of sight.
+- Added pointer-drag camera rotation, mobile joystick and RUN button, live minimap tracking, guided/free mode switch, and a collapsible mobile information panel. The original six stops, photos, keyboard controls, golden-hour lighting, and reduced-motion behavior remain.
+- Local kit and production GLB route audits each found 0 blocked points in 937 quarter-metre samples. Production-preview browser tests covered six mobile stops and photos, guided travel, free movement, Shift run, campus boundary collision, camera drag and obstruction, joystick movement, panel collapse, reduced motion, desktop/mobile overflow, asset requests, and console. Actual performance measurements and screenshots are in `README.md`.
+- Asset list remains the official CC BY University scene and seven individual free GLBs, six original scene photos, original Three.js avatar and campus geometry, and Three.js runtime. No new third-party assets or paid services were added.
+- Remaining risks: conservative 2D collision may close visible narrow gaps; the field is render-heavy; the public scene is 51 MB; a physical phone and independent accessibility audit have not been tested.
+
+### Changelog continuation
+
+- 2026-12-02: M7 unrestricted manual exploration, collision world, follow-camera obstruction checks, mobile touch controls, and guided/free mode switch.
+
 ## Constraints
 
 - Use free services only. Never expose or commit credentials. Do not modify previous projects. Deploy only when instructed by the user (authorized for M5).

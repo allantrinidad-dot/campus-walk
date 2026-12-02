@@ -1,6 +1,8 @@
 import waypoints from '../waypoints.json';
 import { routeLegs, routeBetween, routeLength, pointOnRoute } from './route.js';
 import { createStudentAvatar } from './avatar.js';
+import { CollisionWorld } from './collision.js';
+import { FreeRoamController } from './movement.js';
 import './style.css';
 const appBase = new URL(import.meta.env.BASE_URL, location.origin);
 const staticUrl = path => new URL(path.replace(/^\//, ''), appBase).href;
@@ -33,6 +35,9 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setClearColor(0xcbd8c4);
 const scene = new THREE.Scene();
+const collisionWorld = new CollisionWorld();
+const freeController = new FreeRoamController(collisionWorld);
+let collisionReady = false;
 scene.background = new THREE.Color(0xcbd8c4);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 350);
 const focus = new THREE.Vector3(9, 0, -5);
@@ -47,6 +52,17 @@ let azimuth = Math.PI * .2, elevation = .72, distance = mobile ? 103 : 92;
 let targetAzimuth = azimuth, targetElevation = elevation, targetDistance = distance;
 let kitPlace = null, kitLook = null, publicKitScene = null, activeStop = -1;
 let viewMode = 'third-person';
+let navigationMode = 'free';
+let cameraYaw = 0, cameraPitch = .35;
+let cameraRadius = mobile ? 7 : 5.4;
+let cameraOrbitUntil = 0;
+let cameraBlocked = false;
+let avatarOccluded = false;
+let lastCollision = null;
+const joystickAxis = { x: 0, y: 0 };
+let mobileRun = false;
+let panelCollapsed = false;
+const savedFreePosition = new THREE.Vector3();
 let walkRoute = routeLegs.flatMap((leg, index) => index ? leg.slice(1) : leg);
 let walkDistance = 0;
 let walkYaw = 0, walkPitch = 0;
@@ -79,6 +95,7 @@ function path(points,width=3.2,material=paving) {
   }
 }
 function building(x,z,w,d,h,style='academic'){
+  collisionWorld.addRect(x,z,w,d,0,'building');
   const color=style==='science'?wallCream:style==='union'?wallWarm:wallCream;
   box(w,h,d,color,x,h/2,z);
   box(w+1.2,.55,d+1.2,style==='science'?roofDark:roof,x,h+.27,z);
@@ -95,23 +112,27 @@ function building(x,z,w,d,h,style='academic'){
   if(style==='union') {box(w*.55,.22,2.5,roofDark,x,3.15,z+d/2+1); box(2.8,1,.2,gold,x,4.7,z+d/2+.13,false);}
 }
 function simpleTree(x,z,scale=1){
+  collisionWorld.addCircle(x,z,.22*scale,'tree');
   cylinder(.16*scale,.22*scale,2.7*scale,wood,x,1.35*scale,z,6);
   const crown=mesh(new THREE.IcosahedronGeometry(1.55*scale,0),leafA,x,3.45*scale,z);
   crown.rotation.y=(x*z)%3;
   mesh(new THREE.IcosahedronGeometry(1.15*scale,0),leafB,x+.5*scale,4.05*scale,z-.35*scale);
 }
 function bench(x,z,rotation=0){
+  collisionWorld.addRect(x,z,2,.65,rotation,'bench');
   const seat=box(2,.18,.55,wood,x,.65,z);seat.rotation.y=rotation;
   for(const dx of [-.72,.72]) box(.12,.65,.12,roofDark,x+dx,.33,z);
   const back=box(2,.7,.13,wood,x,1.03,z-.28);back.rotation.y=rotation;
 }
 function lamp(x,z){
+  collisionWorld.addCircle(x,z,.15,'lamp');
   cylinder(.09,.13,4.4,roofDark,x,2.2,z,8);
   box(.75,.2,.75,roofDark,x,4.48,z);
   box(.56,.45,.56,gold,x,4.2,z);
   box(.88,.13,.88,roofDark,x,4.48,z);
 }
 function sign(x,z,title){
+  collisionWorld.addCircle(x,z,.12,'sign');
   cylinder(.09,.1,2.1,roofDark,x,1.05,z);
   box(3,.74,.13,roofDark,x,2.15,z);
   const surface=document.createElement('canvas');surface.width=512;surface.height=128;
@@ -162,13 +183,48 @@ function campusBase(){
     if(Math.abs(x-20)<12&&Math.abs(z+17)<12 || Math.abs(x-43)<12&&Math.abs(z+19)<12 || Math.abs(x-31)<13&&Math.abs(z-24)<11 || Math.abs(x+24)<21&&Math.abs(z+30)<14) continue;
     simpleTree(x,z,.75+(i%4)*.11);
   }
-  for(const [x,z] of [[-10,19],[-27,20],[-7,-4],[8,-1],[13,18],[35,8],[32,-11]]) bench(x,z);
+  for(const [x,z] of [[-10,19],[-24,20],[-7,-4],[8,-1],[13,18],[35,8],[32,-11]]) bench(x,z);
   for(const [x,z] of [[-19,1],[-11,18],[3,18],[14,3],[33,18],[38,-8],[-24,-18]]) lamp(x,z);
   sign(20,-8,'Library');sign(43,-9,'Science Hall');sign(31,15,'Student Union');sign(-39,-24,'Athletic Field');
   // Fine low walls and planting beds define the paths.
   for(const [x,z,w,d] of [[11,27,8,2],[41,29,10,2],[52,3,2,9],[-44,15,2,11]]){
+    collisionWorld.addRect(x,z,w,d,0,'landscape wall');
     box(w,.6,d,pathEdge,x,.3,z);for(let i=0;i<Math.max(w,d)/2;i++) simpleTree(x-w/2+1+i*1.9,z,.4);
   }
+  for(const z of [-30,-26,-34]) collisionWorld.addRect(-5,z,3.8,1.3,-Math.PI/2,'bleachers');
+  for(const [x,z] of [[13,-9],[30,9],[37,-5]]) collisionWorld.addRect(x,z,2,.7,0,'campus bench');
+  for(const [x,z] of [[14,-4],[32,7],[42,-7]]) collisionWorld.addCircle(x,z,.18,'campus lamp');
+  for(const [x,z] of [[7,-13],[36,29],[52,-18]]) collisionWorld.addCircle(x,z,.35,'tree grate');
+  collisionWorld.addRect(16,-5,1.7,.8,Math.PI/2,'book stack');
+  collisionWorld.addRect(51,-8,3,1,Math.PI,'computer bench');
+  collisionWorld.addRect(26,11,4,2.5,0,'union stage');
+}
+
+function addLocalKitColliders(place){
+  for(const shape of place.boxes()){
+    if(!shape.hull||!shape.low||shape.low.min.y>=1.8||shape.low.max.y<=.1)continue;
+    collisionWorld.addPolygon(shape.hull.map(([x,z])=>[x-30,z-14]),'Polyfork structure');
+  }
+  collisionReady=true;
+}
+function addPublicMeshColliders(root){
+  registerMeshColliders(root,'Polyfork mesh');
+  // The library issue desk has a low gate between mesh pieces; reserve the
+  // whole ground-level counter so a capsule cannot slip between them.
+  collisionWorld.addRect(-12.1,-4.2,4.2,1.9,0,'library issue desk');
+  collisionReady=true;
+}
+function registerMeshColliders(root,id){
+  root.updateMatrixWorld(true);
+  root.traverse(object=>{
+    if(!object.isMesh||!object.geometry?.attributes?.position)return;
+    object.geometry.computeBoundingBox();
+    const box=object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
+    if(box.max.y<=.18||box.min.y>=1.8) return;
+    const width=box.max.x-box.min.x,depth=box.max.z-box.min.z;
+    if(width<.015&&depth<.015)return;
+    collisionWorld.addRect((box.min.x+box.max.x)/2,(box.min.z+box.max.z)/2,Math.max(.02,width),Math.max(.02,depth),0,id);
+  });
 }
 
 async function addOfficialLandscapeParts(){
@@ -184,7 +240,7 @@ async function addOfficialLandscapeParts(){
   for(const [key,positions] of specs){
     const url=staticUrl(`kit/${key}.mjs`);
     const {createAsset}=await import(/* @vite-ignore */ url);
-    for(const [x,z,rotation] of positions){const part=createAsset({THREE});part.position.set(x,.05,z);part.rotation.y=rotation;part.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(part)}
+    for(const [x,z,rotation] of positions){const part=createAsset({THREE});part.position.set(x,.05,z);part.rotation.y=rotation;part.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(part);registerMeshColliders(part,key)}
   }
 }
 async function loadOfficialKit(){
@@ -195,6 +251,7 @@ async function loadOfficialKit(){
   const [{buildKit},{stage}]=await Promise.all([import(/* @vite-ignore */ kitUrl),import(/* @vite-ignore */ stageUrl)]);
   loadingText.textContent='Building 1,490 campus details...';progress.style.width='55%';
   kitPlace=await buildKit({folder:staticUrl('kit/'),keep:[],people:'none'});
+  addLocalKitColliders(kitPlace);
   kitPlace.group.position.set(-30,0,-14);scene.add(kitPlace.group);
   cameraFloorY=Math.max(16,kitPlace.bounds.max.y+2);
   kitLook=stage(renderer,scene,{time:'golden',toneMapping:'none',shadowMap:mobile?1024:2048,shadowSpan:140});
@@ -202,9 +259,6 @@ async function loadOfficialKit(){
   // University has no terrain program; the kit's floor tiles and our flat turf form the campus ground.
   kitLook.follow(camera);
   await addOfficialLandscapeParts();
-  const blocked=[];
-  for(let d=0;d<=routeLength(walkRoute);d+=1){const [x,z]=pointOnRoute(walkRoute,d);if(kitPlace.blocked(x+30,z+14,.45))blocked.push([+x.toFixed(1),+z.toFixed(1)])}
-  window.__campusRouteAudit={samples:Math.ceil(routeLength(walkRoute))+1,blocked};
   progress.style.width='90%';
 }
 async function loadPublicMeshes(){
@@ -218,6 +272,7 @@ async function loadPublicMeshes(){
   publicKitScene.position.set(-30,0,-14);
   publicKitScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(publicKitScene);
+  addPublicMeshColliders(publicKitScene);
   const specs=[
     ['bleacher-stand-run',[[-5,-30,-Math.PI/2],[-5,-26,-Math.PI/2],[-5,-34,-Math.PI/2]]],
     ['campus-bench',[[13,-9,0],[30,9,0],[37,-5,0]]],
@@ -229,7 +284,7 @@ async function loadPublicMeshes(){
   ];
   for(const [key,positions] of specs){
     const source=(await loader.loadAsync(staticUrl(`assets/${key}.glb`))).scene;
-    for(const [x,z,rotation] of positions){const part=source.clone(true);part.position.set(x,.05,z);part.rotation.y=rotation;part.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(part)}
+    for(const [x,z,rotation] of positions){const part=source.clone(true);part.position.set(x,.05,z);part.rotation.y=rotation;part.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(part);registerMeshColliders(part,key)}
   }
   fallbackLighting();
   progress.style.width='90%';
@@ -321,14 +376,41 @@ function nearestWalkDistance(x,z){
 function syncWalkToFocus(){walkDistance=nearestWalkDistance(focus.x,focus.z)}
 const viewOrder=['third-person','walking','cinematic'];
 const viewNames={'third-person':'Third-person',walking:'First-person',cinematic:'Cinematic'};
+function setPanelCollapsed(collapsed){
+  panelCollapsed=collapsed;
+  card.classList.toggle('collapsed',collapsed);
+  const toggle=document.querySelector('#panel-toggle');
+  toggle.textContent=collapsed?'Show details':'Hide details';
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  const compact=document.querySelector('#compact-stop');
+  compact.hidden=!collapsed;
+}
+document.querySelector('#panel-toggle').addEventListener('click',()=>setPanelCollapsed(!panelCollapsed));
+function setNavigationMode(mode){
+  if(mode==='free'&&!collisionReady){notice.hidden=false;notice.textContent='Campus collision data is unavailable. Guided tour remains available.';return}
+  navigationMode=mode;
+  tourMotion=null;
+  freeController.reset();
+  targetFocus.copy(focus);
+  const button=document.querySelector('#tour-mode');
+  button.textContent=mode==='free'?'Guided tour':'Free roam';
+  button.setAttribute('aria-label',mode==='free'?'Start the guided tour':'Switch to free roam');
+  document.querySelector('#app').dataset.navigation=mode;
+  if(mode==='guided'&&started){selectStop(Math.max(activeStop,0),{instant:true});setPanelCollapsed(false)}
+  if(mode==='free'&&mobile&&started)setPanelCollapsed(true);
+  announcement.textContent=mode==='free'?'Free roam enabled. Use WASD to explore.':'Guided tour enabled. Use Next and Back to follow the route.';
+}
+document.querySelector('#tour-mode').addEventListener('click',()=>setNavigationMode(navigationMode==='free'?'guided':'free'));
 function setViewMode(mode){
   const previousMode=viewMode;
+  if(mode==='cinematic'&&navigationMode==='free')savedFreePosition.copy(focus);
   viewMode=mode;
   walkYaw=0;walkPitch=0;
   syncWalkToFocus();
   if(previousMode==='cinematic'&&mode!=='cinematic'&&!tourMotion){
-    const [x,z]=pointOnRoute(walkRoute,walkDistance);
-    focus.set(x,.05,z);targetFocus.copy(focus);
+    if(navigationMode==='free')focus.copy(savedFreePosition);
+    else{const [x,z]=pointOnRoute(walkRoute,walkDistance);focus.set(x,.05,z)}
+    targetFocus.copy(focus);
     avatarTeleport=true;
   }
   const button=document.querySelector('#view-toggle');
@@ -342,6 +424,7 @@ function setViewMode(mode){
 document.querySelector('#view-toggle').addEventListener('click',()=>setViewMode(viewOrder[(viewOrder.indexOf(viewMode)+1)%viewOrder.length]));
 function selectStop(i,{instant=false}={}){
   if(i<0||i>=stops.length)return;
+  instant=instant||navigationMode==='free';
   const from=activeStop;
   const stop=stops[i];
   if(!started){
@@ -350,6 +433,7 @@ function selectStop(i,{instant=false}={}){
     focus.set(...stop.position);targetFocus.copy(focus);
     lookTarget.set(...stop.lookAt);targetLookTarget.copy(lookTarget);
     targetDistance=mobile?31:34;targetElevation=.64;targetAzimuth=Math.PI*.18;
+    if(navigationMode==='free'&&mobile)setPanelCollapsed(true);
   } else if(instant || reducedMotion.matches || from<0 || (from===i&&!tourMotion)){
     tourMotion=null;focus.set(...stop.position);targetFocus.copy(focus);
     lookTarget.set(...stop.lookAt);targetLookTarget.copy(lookTarget);
@@ -364,6 +448,8 @@ function selectStop(i,{instant=false}={}){
     tourStatus.textContent=`WALKING TO STOP ${String(stop.order).padStart(2,'0')}`;
   }
   activeStop=i;
+  freeController.reset();
+  document.querySelector('#compact-stop').textContent=stop.title;
   if(!tourMotion)syncWalkToFocus();
   targetDistance=mobile?31:34;targetElevation=.64;targetAzimuth=Math.PI*.18;
   sceneName.textContent=stop.title.toUpperCase();
@@ -374,7 +460,7 @@ function selectStop(i,{instant=false}={}){
   photo.onerror=()=>{photo.hidden=true;photo.parentElement.classList.add('photo-unavailable')};
   photo.onload=()=>{photo.hidden=false;photo.parentElement.classList.remove('photo-unavailable')};
   if(reducedMotion.matches||instant){distance=targetDistance;azimuth=targetAzimuth;elevation=targetElevation;lookTarget.copy(targetLookTarget);}
-  if(!tourMotion)tourStatus.textContent='EXPLORE THIS STOP';
+  if(!tourMotion)tourStatus.textContent=navigationMode==='free'?'FREE ROAM · EXPLORE':'EXPLORE THIS STOP';
   updateProgress();announcement.textContent=`Stop ${stop.order} of ${stops.length}: ${stop.title}. ${stop.description}`;
 }
 for(let i=0;i<stops.length;i++){
@@ -383,31 +469,61 @@ for(let i=0;i<stops.length;i++){
   button.addEventListener('click',()=>selectStop(i,{instant:true}));stopNav.append(button);
 }
 setupMinimap();
-document.querySelector('#start-tour').addEventListener('click',()=>selectStop(0));
+document.querySelector('#start-tour').addEventListener('click',()=>{setNavigationMode('free');selectStop(0)});
+document.querySelector('#start-guided').addEventListener('click',()=>{setNavigationMode('guided');selectStop(0)});
 document.querySelector('#next-tour').addEventListener('click',()=>selectStop(activeStop+1));
 document.querySelector('#back-tour').addEventListener('click',()=>selectStop(activeStop-1));
 document.querySelector('#restart-tour').addEventListener('click',()=>selectStop(0,{instant:true}));
 let dragging=false,px=0,py=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>dragging=false);
-canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(viewMode!=='cinematic'){walkYaw-=(e.clientX-px)*.005;if(viewMode==='third-person')walkYaw=THREE.MathUtils.clamp(walkYaw,-.75,.75);walkPitch=THREE.MathUtils.clamp(walkPitch-(e.clientY-py)*.004,-.45,.45)}else{targetAzimuth-=(e.clientX-px)*.005;targetElevation=THREE.MathUtils.clamp(targetElevation+(e.clientY-py)*.004,.23,1.28)}px=e.clientX;py=e.clientY});
-canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.04,15,135)},{passive:false});
+canvas.addEventListener('pointercancel',()=>dragging=false);
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-px,dy=e.clientY-py;
+  if(viewMode==='cinematic'){
+    targetAzimuth-=dx*.005;targetElevation=THREE.MathUtils.clamp(targetElevation+dy*.004,.23,1.28);
+  }else{
+    cameraYaw-=dx*.006;
+    cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.12,.9);
+    cameraOrbitUntil=performance.now()+2200;
+  }
+  px=e.clientX;py=e.clientY;
+});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(viewMode==='cinematic')targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.04,15,135);else cameraRadius=THREE.MathUtils.clamp(cameraRadius+e.deltaY*.012,3.2,10)},{passive:false});
 const keys=new Set();
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
-  if(!started&&e.code==='Tab'){e.preventDefault();document.querySelector('#start-tour').focus();return}
-  if(!started&&e.code==='Enter'){e.preventDefault();selectStop(0);return}
   if(!started)return;
   if(e.code==='ArrowRight'||e.code==='KeyN'){e.preventDefault();selectStop(Math.min(activeStop+1,stops.length-1));return}
   if(e.code==='ArrowLeft'||e.code==='KeyB'){e.preventDefault();selectStop(Math.max(activeStop-1,0));return}
   if(e.code==='KeyR'){e.preventDefault();selectStop(0,{instant:true});return}
+  if(e.code==='KeyG'){e.preventDefault();setNavigationMode(navigationMode==='free'?'guided':'free');return}
   if(e.code==='KeyV'){e.preventDefault();setViewMode(viewOrder[(viewOrder.indexOf(viewMode)+1)%viewOrder.length]);return}
   if(/^Digit[1-6]$/.test(e.code)){e.preventDefault();selectStop(Number(e.code.at(-1))-1,{instant:true});return}
-  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(e.code)){tourMotion=null;keys.add(e.code);e.preventDefault()}
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code)){
+    if(navigationMode==='guided'&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')setNavigationMode('free');
+    keys.add(e.code);e.preventDefault();
+  }
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-document.querySelectorAll('[data-move]').forEach(b=>{const m={left:'KeyA',right:'KeyD',forward:'KeyW',back:'KeyS'}[b.dataset.move];b.addEventListener('pointerdown',e=>{tourMotion=null;keys.add(m);e.preventDefault()});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys.delete(m))});
-function resize(){const w=innerWidth,h=innerHeight;mobile=w<=760;renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:1.7));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const joystick=document.querySelector('#joystick'),knob=document.querySelector('#joystick-knob');
+function updateJoystick(e){
+  const rect=joystick.getBoundingClientRect(),r=rect.width*.35;
+  let x=(e.clientX-(rect.left+rect.width/2))/r,y=(rect.top+rect.height/2-e.clientY)/r;
+  const length=Math.hypot(x,y);if(length>1){x/=length;y/=length}
+  joystickAxis.x=x;joystickAxis.y=y;
+  knob.style.transform=`translate(${x*r}px,${-y*r}px)`;
+}
+joystick.addEventListener('pointerdown',e=>{if(navigationMode==='guided')setNavigationMode('free');joystick.setPointerCapture(e.pointerId);updateJoystick(e);e.preventDefault()});
+joystick.addEventListener('pointermove',e=>{if(joystick.hasPointerCapture(e.pointerId))updateJoystick(e)});
+for(const event of ['pointerup','pointercancel'])joystick.addEventListener(event,()=>{joystickAxis.x=0;joystickAxis.y=0;knob.style.transform='translate(0,0)'});
+const runButton=document.querySelector('#mobile-run');
+runButton.addEventListener('pointerdown',e=>{mobileRun=true;runButton.setPointerCapture(e.pointerId);e.preventDefault()});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])runButton.addEventListener(event,()=>mobileRun=false);
+runButton.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')mobileRun=true});
+runButton.addEventListener('keyup',()=>mobileRun=false);
+function resize(){const w=innerWidth,h=innerHeight,wasMobile=mobile;mobile=w<=760;if(wasMobile!==mobile){cameraRadius=mobile?7:5.4;if(started&&navigationMode==='free')setPanelCollapsed(mobile)}renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:1.7));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function animate(){
   requestAnimationFrame(animate);
   const now=performance.now(),delta=Math.min((now-lastFrame)/1000,.05);lastFrame=now;elapsedTime+=delta;
@@ -426,18 +542,18 @@ function animate(){
       announcement.textContent=`Arrived at ${stop.title}.`;
     }
   }
-  const speed=delta*(viewMode==='cinematic'?13:3.4);
-  if(viewMode!=='cinematic'&&!tourMotion){
-    if(keys.has('KeyW')||keys.has('ArrowUp'))walkDistance+=speed;
-    if(keys.has('KeyS')||keys.has('ArrowDown'))walkDistance-=speed;
-    walkDistance=THREE.MathUtils.clamp(walkDistance,0,routeLength(walkRoute));
-    const [wx,wz]=pointOnRoute(walkRoute,walkDistance);
-    focus.set(wx,.05,wz);targetFocus.copy(focus);
-    if(keys.has('KeyA'))walkYaw+=delta*1.4;
-    if(keys.has('KeyD'))walkYaw-=delta*1.4;
-    if(viewMode==='third-person')walkYaw=THREE.MathUtils.clamp(walkYaw,-.75,.75);
+  const running=keys.has('ShiftLeft')||keys.has('ShiftRight')||mobileRun;
+  if(navigationMode==='free'&&viewMode!=='cinematic'&&!tourMotion&&collisionReady&&started){
+    const horizontal=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+joystickAxis.x;
+    const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+joystickAxis.y;
+    const result=freeController.update(focus.x,focus.z,horizontal,forward,cameraYaw,delta,running);
+    focus.set(result.x,.05,result.z);targetFocus.copy(focus);
+    lastCollision=result.hit;
+    if(Math.hypot(horizontal,forward)>.05)tourStatus.textContent=running?'RUNNING · FREE ROAM':'WALKING · FREE ROAM';
+    else tourStatus.textContent='FREE ROAM · EXPLORE';
   }
   if(viewMode==='cinematic'){
+  const speed=delta*13;
   if(keys.has('KeyW')||keys.has('ArrowUp')){targetFocus.x-=Math.sin(azimuth)*speed;targetFocus.z-=Math.cos(azimuth)*speed}
   if(keys.has('KeyS')||keys.has('ArrowDown')){targetFocus.x+=Math.sin(azimuth)*speed;targetFocus.z+=Math.cos(azimuth)*speed}
   if(keys.has('KeyA')){targetFocus.x-=Math.cos(azimuth)*speed;targetFocus.z+=Math.sin(azimuth)*speed}
@@ -450,7 +566,7 @@ function animate(){
   const destination=stops[activeStop];
   let desiredHeading=avatarHeading;
   if(moved>.002)desiredHeading=Math.atan2(focus.x-previousAvatarX,focus.z-previousAvatarZ);
-  else if(destination&&Math.hypot(destination.position[0]-focus.x,destination.position[2]-focus.z)<.7){
+  else if(navigationMode==='guided'&&destination&&Math.hypot(destination.position[0]-focus.x,destination.position[2]-focus.z)<.7){
     const next=pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+2));
     const prior=pointOnRoute(walkRoute,Math.max(0,walkDistance-2));
     const dx=next[0]-focus.x||focus.x-prior[0],dz=next[1]-focus.z||focus.z-prior[1];
@@ -458,10 +574,14 @@ function animate(){
   }
   const headingDelta=Math.atan2(Math.sin(desiredHeading-avatarHeading),Math.cos(desiredHeading-avatarHeading));
   avatarHeading+=headingDelta*(reducedMotion.matches||avatarTeleport?1:1-Math.exp(-delta*8));
+  if(navigationMode==='guided'&&performance.now()>cameraOrbitUntil){
+    const angle=Math.atan2(Math.sin(avatarHeading-cameraYaw),Math.cos(avatarHeading-cameraYaw));
+    cameraYaw+=angle*(reducedMotion.matches?1:1-Math.exp(-delta*2.7));
+  }
   student.root.position.set(focus.x,.05,focus.z);
   student.root.rotation.y=avatarHeading;
   student.root.visible=viewMode==='third-person';
-  avatarState=student.update(delta,student.root.visible?avatarSpeed:0,reducedMotion.matches);
+  avatarState=student.update(delta,student.root.visible?avatarSpeed:0,reducedMotion.matches,running&&navigationMode==='free'&&avatarSpeed>4);
   previousAvatarX=focus.x;previousAvatarZ=focus.z;avatarTeleport=false;
   azimuth=THREE.MathUtils.lerp(azimuth,targetAzimuth,reducedMotion.matches?1:.08);
   elevation=THREE.MathUtils.lerp(elevation,targetElevation,reducedMotion.matches?1:.08);
@@ -470,29 +590,31 @@ function animate(){
   const flat=distance*Math.cos(elevation);
   const routeBlend=tourMotion?Math.min(1,tourMotion.progress/3,(tourMotion.total-tourMotion.progress)/3):0;
   const orbitX=focus.x+Math.sin(azimuth)*flat,orbitZ=focus.z+Math.cos(azimuth)*flat;
+  cameraBlocked=false;avatarOccluded=false;
   if(viewMode==='third-person'){
-    const backwards=keys.has('KeyS')||keys.has('ArrowDown');
-    const trail=tourMotion?pointOnRoute(tourMotion.points,Math.max(0,tourMotion.progress-(mobile?7:5.2))):pointOnRoute(walkRoute,THREE.MathUtils.clamp(walkDistance+(backwards?7:-(mobile?7:5.2)),0,routeLength(walkRoute)));
-    const routeAhead=tourMotion?pointOnRoute(tourMotion.points,Math.min(tourMotion.total,tourMotion.progress+2)):pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+2));
-    const pathX=focus.x-trail[0]||routeAhead[0]-focus.x,pathZ=focus.z-trail[1]||routeAhead[1]-focus.z;
-    const pathLength=Math.hypot(pathX,pathZ)||1;
-    const follow=new THREE.Vector3(trail[0]-pathZ/pathLength*.8,mobile?3.7:3.25,trail[1]+pathX/pathLength*.8);
-    if(Math.hypot(trail[0]-focus.x,trail[1]-focus.z)<1.2){follow.x=focus.x-pathX/pathLength*(mobile?7:5.2)-pathZ/pathLength*.8;follow.z=focus.z-pathZ/pathLength*(mobile?7:5.2)+pathX/pathLength*.8}
+    const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
+    const desiredX=focus.x-forwardX*cameraRadius-Math.cos(cameraYaw)*.8;
+    const desiredZ=focus.z-forwardZ*cameraRadius+Math.sin(cameraYaw)*.8;
+    const wantedLength=Math.hypot(desiredX-focus.x,desiredZ-focus.z);
+    const allowed=collisionReady?collisionWorld.cameraDistance(focus.x,focus.z,desiredX,desiredZ):wantedLength;
+    cameraBlocked=allowed<wantedLength-.1;
+    if(allowed<2.2){student.root.visible=false;avatarOccluded=true}
+    const ratio=wantedLength?Math.min(1,allowed/wantedLength):0;
+    const follow=new THREE.Vector3(focus.x+(desiredX-focus.x)*ratio,1.55+Math.max(1,allowed)*Math.sin(cameraPitch),focus.z+(desiredZ-focus.z)*ratio);
     camera.position.lerp(follow,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*5.5));
-    const sight=new THREE.Vector3(focus.x+Math.sin(walkYaw)*3,(mobile?.7:1.45)+Math.sin(walkPitch)*2.5,focus.z+Math.cos(walkYaw)*3-3);
+    const cameraLength=Math.hypot(camera.position.x-focus.x,camera.position.z-focus.z);
+    if(collisionReady&&cameraLength>.2){
+      const clear=collisionWorld.cameraDistance(focus.x,focus.z,camera.position.x,camera.position.z);
+      if(clear<cameraLength){const t=clear/cameraLength;camera.position.x=focus.x+(camera.position.x-focus.x)*t;camera.position.z=focus.z+(camera.position.z-focus.z)*t;cameraBlocked=true}
+    }
+    camera.position.y=Math.max(1.7,camera.position.y);
+    const sight=new THREE.Vector3(focus.x+forwardX*1.2,(mobile?.7:1.35),focus.z+forwardZ*1.2);
     followLook.lerp(sight,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*8));
     camera.lookAt(followLook);
     cameraSnap=false;
   }else if(viewMode==='walking'){
     camera.position.set(focus.x,1.78,focus.z);
-    const ahead=tourMotion?pointOnRoute(tourMotion.points,Math.min(tourMotion.total,tourMotion.progress+3)):pointOnRoute(walkRoute,Math.min(routeLength(walkRoute),walkDistance+3));
-    const stop=stops[activeStop];
-    const atStop=stop&&!tourMotion&&Math.hypot(stop.position[0]-focus.x,stop.position[2]-focus.z)<.7;
-    const direction=atStop?new THREE.Vector3(stop.lookAt[0]-focus.x,0,stop.lookAt[2]-focus.z).normalize():new THREE.Vector3(ahead[0]-focus.x,0,ahead[1]-focus.z).normalize();
-    if(direction.lengthSq()<.1)direction.set(0,0,-1);
-    const angle=Math.atan2(direction.x,direction.z)+walkYaw;
-    const landmarkPitch=atStop?Math.atan2(stop.lookAt[1]-1.78,Math.hypot(stop.lookAt[0]-focus.x,stop.lookAt[2]-focus.z)):0;
-    camera.lookAt(focus.x+Math.sin(angle)*8,1.78+Math.tan(THREE.MathUtils.clamp(landmarkPitch+walkPitch,-.45,.65))*8,focus.z+Math.cos(angle)*8);
+    camera.lookAt(focus.x+Math.sin(cameraYaw)*8,1.78+Math.tan(cameraPitch-.35)*8,focus.z+Math.cos(cameraYaw)*8);
   }else{
     camera.position.set(THREE.MathUtils.lerp(orbitX,focus.x,routeBlend),Math.max(cameraFloorY,focus.y+distance*Math.sin(elevation)),THREE.MathUtils.lerp(orbitZ,focus.z,routeBlend));
     camera.lookAt(lookTarget);
@@ -500,13 +622,18 @@ function animate(){
   minimumCameraY=Math.min(minimumCameraY,camera.position.y);
   updateMinimap(focus.x,focus.z);
   kitPlace?.tick(elapsedTime);kitLook?.update();renderer.render(scene,camera);
-  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,viewMode,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
+  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,navigationMode,viewMode,collisionReady,collisionCount:collisionWorld.shapes.length,lastCollision,cameraBlocked,avatarOccluded,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarRunWeight:+avatarState.runWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraYaw:+cameraYaw.toFixed(3),cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
 }
 async function boot(){
   campusBase();mergeStatic();progress.style.width='28%';
   try{if(import.meta.env.PROD)await loadPublicMeshes();else await loadOfficialKit()}catch(err){
     if(!import.meta.env.PROD)try{await loadPublicMeshes()}catch(fallbackError){fallbackLighting();notice.hidden=false;notice.textContent=`Asset loading: ${fallbackError.message} The campus outline remains available.`;window.__campusAssetError=fallbackError.message}
     else{fallbackLighting();notice.hidden=false;notice.textContent=`Asset loading: ${err.message} The campus outline remains available.`;window.__campusAssetError=err.message}
+  }
+  if(collisionReady){
+    const blocked=[];let samples=0;
+    for(let d=0;d<=routeLength(walkRoute);d+=.25){const [x,z]=pointOnRoute(walkRoute,d);samples++;const hit=collisionWorld.blocked(x,z,.36);if(hit)blocked.push([+x.toFixed(2),+z.toFixed(2),hit])}
+    window.__campusRouteAudit={samples,blocked};
   }
   progress.style.width='100%';loadingText.textContent='Welcome to campus';
   const reveal=()=>{loading.classList.add('done');welcome.hidden=false;document.querySelector('#start-tour').focus({preventScroll:true})};

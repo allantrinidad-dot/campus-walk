@@ -317,3 +317,55 @@
 - A separate 90-frame desktop sample while walking from Main Gate measured 16.7 ms median, 17.7 ms p95, 83 draw calls, and 44,080 triangles. The final local preview console had 0 errors and warnings. Twenty-five text files were scanned for token, API-secret, private-key, and private-email patterns with 0 hits; ignored kit modules, zip, and `.env` were verified excluded from Git.
 - Deployment: committed M6 as `cc06599` and pushed to the existing public GitHub repository. GitHub Pages workflow run 46908973197 passed. The public URL https://allantrinidad-dot.github.io/campus-walk/ was tested at 1440 × 900 and 390 × 844: the CC BY scene and third-person avatar loaded; Library and Student Union photos loaded; neither viewport overflowed; final browser console had 0 errors or warnings. No physical phone was tested.
 - After documenting the live check, commit `b220232` triggered run 46909500609. Its first attempt uploaded the Pages artifact successfully but the deploy step immediately found zero artifacts in GitHub's metadata query and failed. `gh run view --log-failed` and the upload log showed the timing issue; `gh run rerun 46909500609` succeeded on the second attempt. The M6 site remained live throughout. No application code change was required.
+
+## Entry 6 — 2026-12-02, 10:14 EST
+
+### Prompt
+
+> Upgrade my existing Campus Walk project at ~/Desktop/campus-walk with open-world free-roam movement.
+>
+> Remove the fixed-path restriction for manual character movement.
+>
+> - Allow the character to explore the entire accessible campus freely.
+> - Implement camera-relative WASD movement in all directions.
+> - Add smooth walking, running, turning, and idle animations.
+> - Add Shift to run.
+> - Add mouse-controlled third-person camera rotation.
+> - Implement reliable collision detection for buildings, trees, walls, and other solid objects.
+> - Keep the character grounded and inside campus boundaries.
+> - Prevent the camera from clipping through buildings.
+> - Add a mobile virtual joystick and touch camera controls.
+> - Make free-roam third-person mode the default.
+> - Update the minimap to track the character's real-time position.
+> - Preserve the original six-stop guided tour as an optional mode.
+> - Make the mobile information panel collapsible.
+>
+> Test free movement throughout the campus, collision detection, animations, camera controls, and mobile responsiveness.
+>
+> Update README.md, PLAN.md, and PROMPTS.md with actual results.
+>
+> Commit, push, and deploy to the existing GitHub Pages website after testing.
+>
+> Use free assets only. Do not modify my other projects.
+
+### Tools used
+
+- Shell: inspected clean Git state, project instructions and prior plan, current movement and camera code, avatar animation, and local Polyfork collision interface.
+- Further actual tools and results will be recorded below.
+
+### Files changed
+
+- `PROMPTS.md` (this entry); further changes will be recorded below.
+
+### Results and decisions
+
+- M6 was complete and live. The new movement system will preserve the existing fixed route for an optional guided tour while allowing manual free roam.
+
+### M7 activity log (2026-12-02, EST)
+
+- Actual MCP calls: `mcp__playwright__browser_navigate`, `browser_run_code_unsafe`, `browser_resize`, `browser_emulate_media`, `browser_take_screenshot`, `browser_console_messages`, and `browser_network_requests` inspected the local official-kit development page and the production preview. `mcp__polyfork` was not called for M7; the official kit was already downloaded in M1, and its local `buildKit()` runtime was used for the development collision audit. Polyfork's public licensing page was checked with the web tool before deciding what collision data could be published.
+- Other tools: shell and `rg` for inspection, `apply_patch` for source and docs, `npm run build`, Vite development and preview servers, `view_image` for screenshot inspection, Git, and GitHub CLI for the authorized release.
+- Files changed: `src/collision.js`, `src/movement.js`, `src/avatar.js`, `src/main.js`, `src/style.css`, `index.html`, `package.json`, `package-lock.json`, `README.md`, `PLAN.md`, `PROMPTS.md`, `screenshots/m7-free-roam-desktop.png`, and `screenshots/m7-free-roam-mobile.png`.
+- Decision: keep the original connected route only for guided navigation. Free movement uses camera-relative velocity, a spatially indexed collision world, and a grounded avatar; it never projects manual input back to the route. Build collision shapes at runtime from the public CC BY GLB meshes instead of publishing Polyfork's separate kit collision data. The official local kit still uses `place.boxes()` for development checks. Use original geometry for the avatar and existing free campus assets.
+- Results: both local kit and public production builds found 0 blocked points across 937 quarter-metre guided-route samples. W from the Library moved (20, 2) to (23.03, −1.03), and the minimap dot moved; the mobile joystick moved (23.03, −1.03) to (24.97, −2.97). A rightward movement from Main Gate hit a Polyfork mesh and slid along it. A Shift+W run reached x 59.64, detected the x 60 campus boundary, and continued sliding along it. Mouse drag changed camera yaw and nearby geometry activated the follow-camera obstruction check. Guided Next began route travel, and G switched back to free roam. All six stops and photos loaded at the mobile viewport with reduced motion emulated. Neither desktop nor mobile viewport overflowed horizontally. Final local preview console: 0 errors, 0 warnings. `npm run build` passed and its verifier excluded kit source and credential types. A pattern scan of 28 text files found 0 credential or private-email matches; the local kit modules, zip, and `.env` remained ignored. Actual screenshots and measured frame samples are in `README.md`; no physical phone was tested.
+- Publication and public URL checks will be appended after the push and Pages deployment finish.

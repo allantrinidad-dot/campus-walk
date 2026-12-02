@@ -75,22 +75,25 @@ export function createStudentAvatar(THREE) {
 
   let phase = 0;
   let walkWeight = 0;
+  let runWeight = 0;
   let idleTime = 0;
-  function update(delta, speed, reducedMotion) {
+  function update(delta, speed, reducedMotion, running = false) {
     idleTime += delta;
     const target = reducedMotion ? 0 : THREE.MathUtils.clamp(speed / 3.4, 0, 1);
     walkWeight = THREE.MathUtils.damp(walkWeight, target, 10, delta);
-    // One stride per roughly 1.55 metres travelled, so feet track world speed.
-    phase += Math.min(speed, 6) * delta * (Math.PI * 2 / 1.55);
+    runWeight = THREE.MathUtils.damp(runWeight, reducedMotion?0:running?1:0, 8, delta);
+    // Run strides cover more ground while both gaits remain tied to world speed.
+    phase += Math.min(speed, 7) * delta * (Math.PI * 2 / (1.55 + runWeight*.35));
     for (let i = 0; i < 2; i++) {
       const step = Math.sin(phase + i * Math.PI);
-      legs[i].rotation.x = step * .48 * walkWeight;
-      knees[i].rotation.x = Math.max(0, -step) * .32 * walkWeight;
-      arms[i].rotation.x = -step * .34 * walkWeight;
+      legs[i].rotation.x = step * (.48+runWeight*.22) * walkWeight;
+      knees[i].rotation.x = Math.max(0, -step) * (.32+runWeight*.18) * walkWeight;
+      arms[i].rotation.x = -step * (.34+runWeight*.21) * walkWeight;
     }
-    body.position.y = reducedMotion ? 0 : Math.abs(Math.sin(phase)) * .035 * walkWeight + Math.sin(idleTime * 1.6) * .012 * (1 - walkWeight);
+    body.position.y = reducedMotion ? 0 : Math.abs(Math.sin(phase)) * (.035+runWeight*.03) * walkWeight + Math.sin(idleTime * 1.6) * .012 * (1 - walkWeight);
     body.rotation.z = reducedMotion ? 0 : Math.sin(phase) * .018 * walkWeight + Math.sin(idleTime * .8) * .007 * (1 - walkWeight);
-    return { phase, walkWeight, state: walkWeight > .12 ? 'walking' : 'idle' };
+    body.rotation.x = reducedMotion ? 0 : -runWeight*.07;
+    return { phase, walkWeight, runWeight, state: walkWeight > .12 ? runWeight>.55?'running':'walking' : 'idle' };
   }
   return { root, update };
 }
