@@ -78,7 +78,7 @@
 
 ## M7 — open-world free roam (2026-12-02)
 
-**Status:** Implemented and local production-preview tested; deployment verification will be recorded after publication.
+**Status:** Complete, committed, deployed, and publicly verified on 2026-12-02.
 
 - Default third-person mode now moves freely across the accessible campus with camera-relative WASD, Shift run, acceleration and damping, smooth heading, and distance-synced walk/run cycles. First-person and elevated cinematic views remain selectable.
 - Added ground-level collision for custom buildings, walls, trees, benches, lamps, signs, and official kit meshes, with spatial indexing, small movement steps, wall sliding, and finite campus bounds. In production, the shapes are built at load time from CC BY GLB geometry; local development uses the official `buildKit()` placement boxes. A blocker closes the narrow library issue-desk gate. The follow camera shortens its distance when an obstacle enters its line of sight.
@@ -86,6 +86,7 @@
 - Local kit and production GLB route audits each found 0 blocked points in 937 quarter-metre samples. Production-preview browser tests covered six mobile stops and photos, guided travel, free movement, Shift run, campus boundary collision, camera drag and obstruction, joystick movement, panel collapse, reduced motion, desktop/mobile overflow, asset requests, and console. Actual performance measurements and screenshots are in `README.md`.
 - Asset list remains the official CC BY University scene and seven individual free GLBs, six original scene photos, original Three.js avatar and campus geometry, and Three.js runtime. No new third-party assets or paid services were added.
 - Remaining risks: conservative 2D collision may close visible narrow gaps; the field is render-heavy; the public scene is 51 MB; a physical phone and independent accessibility audit have not been tested.
+- Commit `8d5e1e7` pushed to the existing public repository. [GitHub Pages run 46921695217](https://github.com/allantrinidad-dot/campus-walk/actions/runs/46921695217) passed. The public URL loaded the CC BY scene, free mode, collision, Library and Student Union photos, and mobile joystick; neither 1440 × 900 nor 390 × 844 overflowed, and the browser console had 0 errors or warnings. The workflow emitted a Node 20 deprecation advisory for pinned Actions but deployed successfully.
 
 ### Changelog continuation
 
