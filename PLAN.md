@@ -62,13 +62,14 @@
 
 ## M6 — animated third-person student (2026-12-02)
 
-**Status:** Implemented and locally tested; public deployment verification is recorded after the push.
+**Status:** Complete, committed, and deployed on 2026-12-02.
 
 - Added an original low-poly student made of Three.js meshes with casual clothes, sneakers, hair, and backpack. Hinged limbs, torso bob, and idle sway are animated in code. The walk cycle advances in proportion to world distance, with a 1.55 m stride.
 - Made third-person the default. The camera follows a point behind the avatar on the existing route, with damping for position and aim. Direct jumps snap safely; cinematic-to-character changes project back onto the route. The V key and button cycle among third-person, first-person, and cinematic views.
 - Preserved all six stops, photos, minimap, navigation, reduced-motion behavior, golden-hour lighting, and the same public CC BY Polyfork meshes. No new purchased or third-party character assets were added.
 - Checked all six third-person stops at 1440 × 900 and 390 × 844 with loaded photos and no horizontal overflow. A 0.9-second W hold travelled 3.11 m; leg phase advanced 12.621 radians and returned to idle after release. Heading eased through a path corner. Guided travel animated and returned to idle. First-person and cinematic modes remained selectable; reduced motion made navigation immediate.
 - The local Polyfork `blocked()` check still found 0 hits in 236 one-metre route samples at 0.45 m clearance. Desktop and mobile production-preview frame samples and screenshots are in `README.md`.
+- Commit `cc06599` pushed to the existing public repository. GitHub Pages workflow run 46908973197 passed. The live URL loaded the third-person scene and photos at 1440 × 900 and 390 × 844 with no horizontal overflow or browser console errors or warnings.
 - Risks: the fixed-route collision check is sampled 2D data, not a continuous 3D collision proof. The mobile tour card covers the avatar's lower body. A physical phone has not been tested.
 
 ### Changelog continuation
