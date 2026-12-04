@@ -25,6 +25,44 @@ const sceneName = document.querySelector('#scene-name');
 
 const stops = waypoints;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const discoveryKey='campus-walk-discoveries-v1';
+const purposes=['Campus entrance and orientation','Central meeting place and path connection','Reading, research, and group study','Teaching and hands-on experiments','Student gatherings and events','Games, practice, and celebrations'];
+let discovered=new Set();
+try{const saved=JSON.parse(localStorage.getItem(discoveryKey)||'[]');if(Array.isArray(saved))discovered=new Set(saved.filter(id=>stops.some(stop=>stop.id===id)))}catch{}
+const discoveryPopup=document.querySelector('#discovery-popup');
+const discoveryList=document.querySelector('#discoveries-list');
+let nearbyDiscovery=null,discoveryTimeout=null,hideTimeout=null;
+function closeDiscovery(){clearTimeout(discoveryTimeout);discoveryPopup.classList.remove('visible');clearTimeout(hideTimeout);hideTimeout=setTimeout(()=>{discoveryPopup.hidden=true},reducedMotion.matches?0:260)}
+function showDiscovery(i){
+  const stop=stops[i];clearTimeout(discoveryTimeout);clearTimeout(hideTimeout);
+  document.querySelector('#discovery-title').textContent=stop.title;
+  document.querySelector('#discovery-description').textContent=stop.description;
+  document.querySelector('#discovery-purpose').textContent=purposes[i];
+  const photo=document.querySelector('#discovery-photo');photo.src=staticUrl(stop.photo);photo.alt=`View of ${stop.title} on the fictional campus`;
+  discoveryPopup.hidden=false;requestAnimationFrame(()=>discoveryPopup.classList.add('visible'));
+  discoveryTimeout=setTimeout(closeDiscovery,8000);
+}
+function refreshDiscoveries(){
+  document.querySelector('#discovery-count').textContent=`${discovered.size}/${stops.length}`;
+  const items=document.querySelector('#discovery-items');items.replaceChildren();
+  stops.forEach((stop,i)=>{const button=document.createElement('button');button.type='button';button.textContent=`${discovered.has(stop.id)?'✦':'○'} ${stop.title}`;button.disabled=!discovered.has(stop.id);button.addEventListener('click',()=>{showDiscovery(i);discoveryList.hidden=true;document.querySelector('#discoveries-toggle').setAttribute('aria-expanded','false')});items.append(button)});
+  document.querySelectorAll('.minimap-pin').forEach((pin,i)=>{pin.classList.toggle('discovered',discovered.has(stops[i].id));pin.title=`${stops[i].title}${discovered.has(stops[i].id)?' · discovered':''}`});
+}
+function checkDiscovery(){
+  if(!started||navigationMode!=='free'||tourMotion)return;
+  if(nearbyDiscovery!==null){const stop=stops[nearbyDiscovery];if(Math.hypot(focus.x-stop.position[0],focus.z-stop.position[2])>6.5){nearbyDiscovery=null;closeDiscovery()}else return}
+  let closest=-1,distance=5;
+  stops.forEach((stop,i)=>{const d=Math.hypot(focus.x-stop.position[0],focus.z-stop.position[2]);if(d<distance){distance=d;closest=i}});
+  if(closest<0)return;
+  nearbyDiscovery=closest;
+  const stop=stops[closest];if(discovered.has(stop.id))return;
+  discovered.add(stop.id);try{localStorage.setItem(discoveryKey,JSON.stringify([...discovered]))}catch{}
+  refreshDiscoveries();showDiscovery(closest);
+  announcement.textContent=`Discovered ${stop.title}. ${discovered.size} of ${stops.length} locations found.`;
+}
+document.querySelector('#discovery-close').addEventListener('click',closeDiscovery);
+document.querySelector('#discoveries-toggle').addEventListener('click',e=>{discoveryList.hidden=!discoveryList.hidden;e.currentTarget.setAttribute('aria-expanded',String(!discoveryList.hidden))});
+document.querySelector('#reset-discoveries').addEventListener('click',()=>{discovered.clear();try{localStorage.removeItem(discoveryKey)}catch{}nearbyDiscovery=stops.findIndex(stop=>Math.hypot(focus.x-stop.position[0],focus.z-stop.position[2])<5);if(nearbyDiscovery<0)nearbyDiscovery=null;closeDiscovery();refreshDiscoveries();announcement.textContent='Discoveries reset.'});
 
 let mobile = matchMedia('(max-width: 760px)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
@@ -622,6 +660,7 @@ function animate(){
   minimumCameraY=Math.min(minimumCameraY,camera.position.y);
   updateMinimap(focus.x,focus.z);
   kitPlace?.tick(elapsedTime);kitLook?.update();renderer.render(scene,camera);
+  checkDiscovery();
   window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,navigationMode,viewMode,collisionReady,collisionCount:collisionWorld.shapes.length,lastCollision,cameraBlocked,avatarOccluded,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarRunWeight:+avatarState.runWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraYaw:+cameraYaw.toFixed(3),cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
 }
 async function boot(){
@@ -636,6 +675,7 @@ async function boot(){
     window.__campusRouteAudit={samples,blocked};
   }
   progress.style.width='100%';loadingText.textContent='Welcome to campus';
+  refreshDiscoveries();
   const reveal=()=>{loading.classList.add('done');welcome.hidden=false;document.querySelector('#start-tour').focus({preventScroll:true})};
   if(reducedMotion.matches)reveal();else setTimeout(reveal,350);
   animate();

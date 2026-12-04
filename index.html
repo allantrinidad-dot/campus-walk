@@ -58,6 +58,8 @@
       </div>
     </section>
     <div id="tour-announcement" class="sr-only" aria-live="polite"></div>
+    <div class="discovery-hud"><button id="discoveries-toggle" type="button" aria-expanded="false">Discovered <span id="discovery-count">0/6</span></button><div id="discoveries-list" class="discoveries-list" hidden><div class="discoveries-heading">Your locations <button id="reset-discoveries" type="button">Reset Discoveries</button></div><div id="discovery-items"></div></div></div>
+    <aside id="discovery-popup" class="discovery-popup" aria-label="Location information" hidden><img id="discovery-photo" alt="" /><div class="discovery-copy"><span class="eyebrow">LOCATION DISCOVERED</span><h2 id="discovery-title"></h2><p id="discovery-description"></p><p class="discovery-purpose"><strong>Purpose</strong> <span id="discovery-purpose"></span></p></div><button id="discovery-close" type="button" aria-label="Close location information">×</button></aside>
     <div class="mobile-controls" aria-label="Free-roam controls"><div id="joystick" class="joystick" role="application" aria-label="Move character in any direction"><span id="joystick-knob"></span></div><button id="mobile-run" type="button" aria-label="Hold to run">RUN</button></div>
   </div>
   <script type="importmap">{"imports":{"three":"%BASE_URL%vendor/three.module.js","three/addons/":"%BASE_URL%vendor/addons/"}}</script>
