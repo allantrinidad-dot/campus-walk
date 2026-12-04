@@ -382,5 +382,5 @@
 - Files: `index.html`, `src/main.js`, `src/style.css`, `README.md`, `PLAN.md`, `PROMPTS.md`.
 - Kept the six established waypoint anchors as the counted landmarks; smaller campus fixtures are not separate discovery locations. Reused the six original scene photos and added no paid assets or services.
 - Browser results: initial Main Gate discovery 1/6; Clock Tower 2/6 with a gold pin; repeated selection stayed 2/6; reload restored 2/6; remaining stops reached 6/6; a found location reopened; reset showed 0/6. Mobile card did not overlap joystick or minimap and caused no horizontal overflow. A reset edge case was fixed so standing in an area does not instantly rediscover it.
-- Publication result to be recorded after deployment.
+- Publication: commit `9b94580` passed [Pages run 47377594802](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47377594802). The public site loaded the scene and collision world, discovered Main Gate at 1/6, and had no horizontal overflow at desktop or 390 × 844 mobile viewport.
 - Initial publication: commit `1702d9c` pushed. GitHub Actions run 47377413478 built successfully but Pages deployment failed because `upload-pages-artifact@v3` produced no artifact accepted by `deploy-pages@v4`. Updating the workflow to `upload-pages-artifact@v4` per current official GitHub Pages documentation.
