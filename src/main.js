@@ -91,8 +91,9 @@ let targetAzimuth = azimuth, targetElevation = elevation, targetDistance = dista
 let kitPlace = null, kitLook = null, publicKitScene = null, activeStop = -1;
 let viewMode = 'third-person';
 let navigationMode = 'free';
-let cameraYaw = 0, cameraPitch = .35;
-let cameraRadius = mobile ? 7 : 5.4;
+let cameraYaw = 0, targetCameraYaw = 0, cameraPitch = 0, targetCameraPitch = 0;
+let cameraRadius = mobile ? 7 : 5.4, targetCameraRadius = cameraRadius;
+let cameraSensitivity=1;
 let cameraOrbitUntil = 0;
 let cameraBlocked = false;
 let avatarOccluded = false;
@@ -512,6 +513,9 @@ document.querySelector('#start-guided').addEventListener('click',()=>{setNavigat
 document.querySelector('#next-tour').addEventListener('click',()=>selectStop(activeStop+1));
 document.querySelector('#back-tour').addEventListener('click',()=>selectStop(activeStop-1));
 document.querySelector('#restart-tour').addEventListener('click',()=>selectStop(0,{instant:true}));
+const cameraSettings=document.querySelector('#camera-settings');
+document.querySelector('#camera-settings-toggle').addEventListener('click',e=>{cameraSettings.hidden=!cameraSettings.hidden;e.currentTarget.setAttribute('aria-expanded',String(!cameraSettings.hidden))});
+document.querySelector('#camera-sensitivity').addEventListener('input',e=>{cameraSensitivity=Number(e.target.value);document.querySelector('#camera-sensitivity-value').textContent=`${cameraSensitivity.toFixed(1)}×`});
 let dragging=false,px=0,py=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>dragging=false);
@@ -522,13 +526,13 @@ canvas.addEventListener('pointermove',e=>{
   if(viewMode==='cinematic'){
     targetAzimuth-=dx*.005;targetElevation=THREE.MathUtils.clamp(targetElevation+dy*.004,.23,1.28);
   }else{
-    cameraYaw-=dx*.006;
-    cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.12,.9);
+    targetCameraYaw-=dx*.006*cameraSensitivity;
+    targetCameraPitch=THREE.MathUtils.clamp(targetCameraPitch-dy*.005*cameraSensitivity,-1.32,1.32);
     cameraOrbitUntil=performance.now()+2200;
   }
   px=e.clientX;py=e.clientY;
 });
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(viewMode==='cinematic')targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.04,15,135);else cameraRadius=THREE.MathUtils.clamp(cameraRadius+e.deltaY*.012,3.2,10)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(viewMode==='cinematic')targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.04,15,135);else if(viewMode==='third-person')targetCameraRadius=THREE.MathUtils.clamp(targetCameraRadius+e.deltaY*.012,2.5,12)},{passive:false});
 const keys=new Set();
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
@@ -561,10 +565,14 @@ runButton.addEventListener('pointerdown',e=>{mobileRun=true;runButton.setPointer
 for(const event of ['pointerup','pointercancel','lostpointercapture'])runButton.addEventListener(event,()=>mobileRun=false);
 runButton.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')mobileRun=true});
 runButton.addEventListener('keyup',()=>mobileRun=false);
-function resize(){const w=innerWidth,h=innerHeight,wasMobile=mobile;mobile=w<=760;if(wasMobile!==mobile){cameraRadius=mobile?7:5.4;if(started&&navigationMode==='free')setPanelCollapsed(mobile)}renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:1.7));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function resize(){const w=innerWidth,h=innerHeight,wasMobile=mobile;mobile=w<=760;if(wasMobile!==mobile){cameraRadius=targetCameraRadius=mobile?7:5.4;if(started&&navigationMode==='free')setPanelCollapsed(mobile)}renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:1.7));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function animate(){
   requestAnimationFrame(animate);
   const now=performance.now(),delta=Math.min((now-lastFrame)/1000,.05);lastFrame=now;elapsedTime+=delta;
+  const lookBlend=reducedMotion.matches?1:1-Math.exp(-delta*14);
+  cameraYaw+=Math.atan2(Math.sin(targetCameraYaw-cameraYaw),Math.cos(targetCameraYaw-cameraYaw))*lookBlend;
+  cameraPitch=THREE.MathUtils.lerp(cameraPitch,targetCameraPitch,lookBlend);
+  cameraRadius=THREE.MathUtils.lerp(cameraRadius,targetCameraRadius,reducedMotion.matches?1:1-Math.exp(-delta*9));
   if(tourMotion){
     tourMotion.progress=Math.min(tourMotion.total,tourMotion.progress+delta*(viewMode==='cinematic'?14:4.2));
     const here=pointOnRoute(tourMotion.points,tourMotion.progress);
@@ -614,7 +622,7 @@ function animate(){
   avatarHeading+=headingDelta*(reducedMotion.matches||avatarTeleport?1:1-Math.exp(-delta*8));
   if(navigationMode==='guided'&&performance.now()>cameraOrbitUntil){
     const angle=Math.atan2(Math.sin(avatarHeading-cameraYaw),Math.cos(avatarHeading-cameraYaw));
-    cameraYaw+=angle*(reducedMotion.matches?1:1-Math.exp(-delta*2.7));
+    cameraYaw+=angle*(reducedMotion.matches?1:1-Math.exp(-delta*2.7));targetCameraYaw=cameraYaw;
   }
   student.root.position.set(focus.x,.05,focus.z);
   student.root.rotation.y=avatarHeading;
@@ -631,14 +639,15 @@ function animate(){
   cameraBlocked=false;avatarOccluded=false;
   if(viewMode==='third-person'){
     const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
-    const desiredX=focus.x-forwardX*cameraRadius-Math.cos(cameraYaw)*.8;
-    const desiredZ=focus.z-forwardZ*cameraRadius+Math.sin(cameraYaw)*.8;
+    const horizontalRadius=Math.max(1.1,cameraRadius*Math.cos(cameraPitch));
+    const desiredX=focus.x-forwardX*horizontalRadius-Math.cos(cameraYaw)*.8;
+    const desiredZ=focus.z-forwardZ*horizontalRadius+Math.sin(cameraYaw)*.8;
     const wantedLength=Math.hypot(desiredX-focus.x,desiredZ-focus.z);
     const allowed=collisionReady?collisionWorld.cameraDistance(focus.x,focus.z,desiredX,desiredZ):wantedLength;
     cameraBlocked=allowed<wantedLength-.1;
     if(allowed<2.2){student.root.visible=false;avatarOccluded=true}
     const ratio=wantedLength?Math.min(1,allowed/wantedLength):0;
-    const follow=new THREE.Vector3(focus.x+(desiredX-focus.x)*ratio,1.55+Math.max(1,allowed)*Math.sin(cameraPitch),focus.z+(desiredZ-focus.z)*ratio);
+    const follow=new THREE.Vector3(focus.x+(desiredX-focus.x)*ratio,Math.max(1.7,1.8-cameraRadius*Math.sin(cameraPitch)),focus.z+(desiredZ-focus.z)*ratio);
     camera.position.lerp(follow,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*5.5));
     const cameraLength=Math.hypot(camera.position.x-focus.x,camera.position.z-focus.z);
     if(collisionReady&&cameraLength>.2){
@@ -646,13 +655,13 @@ function animate(){
       if(clear<cameraLength){const t=clear/cameraLength;camera.position.x=focus.x+(camera.position.x-focus.x)*t;camera.position.z=focus.z+(camera.position.z-focus.z)*t;cameraBlocked=true}
     }
     camera.position.y=Math.max(1.7,camera.position.y);
-    const sight=new THREE.Vector3(focus.x+forwardX*1.2,(mobile?.7:1.35),focus.z+forwardZ*1.2);
+    const sight=new THREE.Vector3(focus.x+forwardX*4,1.6+Math.tan(cameraPitch)*4,focus.z+forwardZ*4);
     followLook.lerp(sight,cameraSnap||reducedMotion.matches?1:1-Math.exp(-delta*8));
     camera.lookAt(followLook);
     cameraSnap=false;
   }else if(viewMode==='walking'){
     camera.position.set(focus.x,1.78,focus.z);
-    camera.lookAt(focus.x+Math.sin(cameraYaw)*8,1.78+Math.tan(cameraPitch-.35)*8,focus.z+Math.cos(cameraYaw)*8);
+    camera.lookAt(focus.x+Math.sin(cameraYaw)*8,1.78+Math.tan(cameraPitch)*8,focus.z+Math.cos(cameraYaw)*8);
   }else{
     camera.position.set(THREE.MathUtils.lerp(orbitX,focus.x,routeBlend),Math.max(cameraFloorY,focus.y+distance*Math.sin(elevation)),THREE.MathUtils.lerp(orbitZ,focus.z,routeBlend));
     camera.lookAt(lookTarget);
@@ -661,7 +670,7 @@ function animate(){
   updateMinimap(focus.x,focus.z);
   kitPlace?.tick(elapsedTime);kitLook?.update();renderer.render(scene,camera);
   checkDiscovery();
-  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,navigationMode,viewMode,collisionReady,collisionCount:collisionWorld.shapes.length,lastCollision,cameraBlocked,avatarOccluded,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarRunWeight:+avatarState.runWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraYaw:+cameraYaw.toFixed(3),cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
+  window.__campusMetrics={fps:Math.round(1/Math.max(delta,.001)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,kitLoaded:!!kitPlace||!!publicKitScene,assetSource:kitPlace?'Polyfork buildKit':publicKitScene?'CC BY GLB scene':'none',activeStop:activeStop<0?null:stops[activeStop].title,tourMoving:!!tourMotion,navigationMode,viewMode,collisionReady,collisionCount:collisionWorld.shapes.length,lastCollision,cameraBlocked,avatarOccluded,avatarVisible:student.root.visible,avatarState:avatarState.state,avatarWalkWeight:+avatarState.walkWeight.toFixed(3),avatarRunWeight:+avatarState.runWeight.toFixed(3),avatarPhase:+avatarState.phase.toFixed(3),avatarHeading:+avatarHeading.toFixed(3),avatarPosition:[+student.root.position.x.toFixed(2),+student.root.position.z.toFixed(2)],cameraYaw:+cameraYaw.toFixed(3),cameraPitch:+cameraPitch.toFixed(3),cameraRadius:+cameraRadius.toFixed(2),cameraDirection:[+camera.getWorldDirection(new THREE.Vector3()).x.toFixed(3),+camera.getWorldDirection(new THREE.Vector3()).y.toFixed(3),+camera.getWorldDirection(new THREE.Vector3()).z.toFixed(3)],cameraY:+camera.position.y.toFixed(2),minimumCameraY:+minimumCameraY.toFixed(2),focus:[+focus.x.toFixed(2),+focus.z.toFixed(2)],cameraXZ:[+camera.position.x.toFixed(2),+camera.position.z.toFixed(2)],routeBlend:+routeBlend.toFixed(2),route:tourMotion?.points??null,reducedMotion:reducedMotion.matches};
 }
 async function boot(){
   campusBase();mergeStatic();progress.style.width='28%';

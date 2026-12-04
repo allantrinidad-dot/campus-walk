@@ -104,3 +104,9 @@ In free roam, approaching within 5 m of any of the six existing landmarks discov
 Production-preview browser checks covered first discovery, repeat selection, saved progress after reload, all six landmarks, reopening, reset, and a 390 × 844 layout with the card clear of the minimap and joystick and no horizontal overflow. The build verifier passed. A physical phone has not been tested.
 
 The [Pages deployment run](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47377594802) passed after updating the artifact upload action to v4. The [live site](https://allantrinidad-dot.github.io/campus-walk/) loaded its scene and collision world, showed Main Gate at 1/6, and had no horizontal overflow at desktop or 390 × 844 mobile viewport.
+
+## M9 camera controls (2026-12-04)
+
+Drag on the campus view to look up, down, and all the way around in free-roam first-person or third-person mode. Mouse and touch gestures use the same controls. The Camera button opens a sensitivity slider (0.4×–2×); the mouse wheel zooms the third-person view between 2.5 and 12 m. The camera eases toward input, limits vertical rotation before it can flip, stays above the ground, and shortens its third-person distance when the existing collision world detects buildings. WASD remains camera-relative on the ground.
+
+The production build and public asset verifier passed. In local browser checks, upward and downward drags changed the actual view direction in both modes, left/right drags changed yaw, and wheel zoom changed follow distance. At 390 × 844, touch events changed yaw and pitch, the sensitivity slider worked, WASD moved with collision active, and the page had no horizontal overflow. A physical touch device has not been tested.

@@ -103,6 +103,14 @@
 - No new external assets or services; existing six major landmarks are the counted locations. Physical device testing remains open.
 - Initial push `1702d9c` passed the Pages build but deployment failed because the old upload action produced no usable artifact. Commit `9b94580` upgraded `upload-pages-artifact` from v3 to v4; [Pages run 47377594802](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47377594802) passed. The live site loaded the scene and collision world, discovered Main Gate at 1/6, and had no horizontal overflow at desktop or 390 × 844 mobile viewport.
 
+## M9 — improved camera controls (2026-12-04)
+
+**Status:** Implemented and locally browser tested; deployment pending.
+
+- Mouse and touch drags now rotate yaw freely and pitch through a safe range of ±1.32 radians in first- and third-person views. Camera direction and third-person radius ease toward the player's input; the Camera slider adjusts drag sensitivity from 0.4× to 2×. Third-person mouse wheel zoom spans 2.5–12 m.
+- Ground height remains clamped and the existing collision ray shortens third-person camera distance near buildings. Yaw alone drives camera-relative movement; pitch does not move the player vertically.
+- Build and public verifier passed. Desktop browser checks covered up, down, left, right, first-person, and wheel zoom. Mobile viewport checks covered touch gestures in both views, sensitivity, collision-enabled WASD, guided mode, retained discovery progress, and no horizontal overflow. Browser console showed zero warnings and errors. A physical phone remains untested.
+
 ## Constraints
 
 - Use free services only. Never expose or commit credentials. Do not modify previous projects. Deploy only when instructed by the user (authorized for M5).
