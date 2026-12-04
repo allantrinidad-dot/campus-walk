@@ -105,11 +105,12 @@
 
 ## M9 — improved camera controls (2026-12-04)
 
-**Status:** Implemented and locally browser tested; deployment pending.
+**Status:** Complete, committed, deployed, and publicly verified on 2026-12-04.
 
 - Mouse and touch drags now rotate yaw freely and pitch through a safe range of ±1.32 radians in first- and third-person views. Camera direction and third-person radius ease toward the player's input; the Camera slider adjusts drag sensitivity from 0.4× to 2×. Third-person mouse wheel zoom spans 2.5–12 m.
 - Ground height remains clamped and the existing collision ray shortens third-person camera distance near buildings. Yaw alone drives camera-relative movement; pitch does not move the player vertically.
 - Build and public verifier passed. Desktop browser checks covered up, down, left, right, first-person, and wheel zoom. Mobile viewport checks covered touch gestures in both views, sensitivity, collision-enabled WASD, guided mode, retained discovery progress, and no horizontal overflow. Browser console showed zero warnings and errors. A physical phone remains untested.
+- Commit `67de5dd` pushed and [Pages run 47380181273](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47380181273) passed. The live site loaded the scene and collision world; an upward drag produced positive camera pitch and view direction. Its mobile viewport showed the camera control and discovery counter without horizontal overflow.
 
 ## Constraints
 
