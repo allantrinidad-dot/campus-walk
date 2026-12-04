@@ -94,13 +94,14 @@
 
 ## M8 — automatic location discovery (2026-12-04)
 
-**Status:** Implemented and locally browser tested; deployment pending.
+**Status:** Implemented and locally browser tested; deployment workflow update pending.
 
 - All six existing landmark anchors trigger discovery in free roam within 5 m, with a 6.5 m exit threshold to prevent repeated triggers while standing nearby.
 - Responsive photo cards include location name, description, and purpose. They fade, dismiss after eight seconds or on exit, and leave movement controls usable. Discovered locations can be reopened from the counter menu.
 - Counter, discovered minimap pins, localStorage persistence, and Reset Discoveries are implemented. Reset suppresses immediate rediscovery until the player leaves the current landmark area.
 - Production build passed. Browser checks found 1/6 through 6/6, restored saved progress after reload, reopened a location, checked reset, and found no horizontal overflow or overlap with mobile map and joystick at 390 × 844.
 - No new external assets or services; existing six major landmarks are the counted locations. Physical device testing remains open.
+- Initial push `1702d9c` passed the Pages build but the deployment failed because the old upload action produced no usable artifact. Updating `upload-pages-artifact` from v3 to v4 before rerunning.
 
 ## Constraints
 
