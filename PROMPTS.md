@@ -544,3 +544,27 @@
 - Commit `8f4d6c4` pushed to the existing repository. GitHub Pages run 47988681042 succeeded.
 - The public site loaded the compressed scene, five NPCs, and all six photo files. Its route audit remained clear, mobile and desktop viewports had no horizontal overflow, and the public browser console reported 0 errors and 0 warnings.
 - A final character and shadow pass shortened the distance-based gait, added eased torso turning and idle arm motion, and tightened the public sun shadow frustum. Local build, Library walk-to-idle check, route audit, and console passed.
+
+## Entry — 2026-12-07, America/New_York (M11)
+
+### Prompt (verbatim)
+
+> Add an open/close toggle to the left-side “Find your place here” panel in my Campus Walk project.
+>
+> - Add a clearly visible collapse button.
+> - When closed, show a small button to reopen the panel.
+> - Support the H keyboard shortcut to hide or show the panel.
+> - Add a smooth sliding animation.
+> - Keep character movement and camera controls working.
+> - Support desktop, tablet, and mobile.
+> - Preserve all existing features.
+>
+> Test, update documentation, commit, push, and deploy to the existing website.
+
+### Tools used, files changed, results, and decisions
+
+- Shell: inspected project instructions and current UI code, ran the production build and diff checks, committed and pushed.
+- Playwright browser: checked button and H behavior, viewport layouts, movement, camera rotation, stops, guided controls, reduced motion, console, and screenshots.
+- GitHub workflow and public browser: deployment results recorded below.
+- Changed `index.html`, `src/main.js`, `src/style.css`, `README.md`, `PLAN.md`, `PROMPTS.md`, and three actual screenshots. The sidebar uses CSS transform for animation and `inert`/`aria-hidden` when closed. The stop details and controls remain outside the moving panel.
+- Build passed. Local desktop/tablet/mobile checks found 0 horizontal overflow; six stops and guided controls worked; route audit found 0 blocked points in 937 samples; local console reported 0 errors and 0 warnings.

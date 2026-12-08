@@ -505,6 +505,23 @@ function setPanelCollapsed(collapsed){
   compact.hidden=!collapsed;
 }
 document.querySelector('#panel-toggle').addEventListener('click',()=>setPanelCollapsed(!panelCollapsed));
+const tourSidebar=document.querySelector('#tour-sidebar');
+const sidebarOpenButton=document.querySelector('#sidebar-open');
+const sidebarCloseButton=document.querySelector('#sidebar-close');
+let sidebarCollapsed=false;
+function setSidebarCollapsed(collapsed){
+  sidebarCollapsed=collapsed;
+  document.querySelector('#app').classList.toggle('sidebar-collapsed',collapsed);
+  tourSidebar.inert=collapsed;
+  tourSidebar.setAttribute('aria-hidden',String(collapsed));
+  sidebarOpenButton.hidden=!collapsed;
+  if(collapsed&&tourSidebar.contains(document.activeElement))sidebarOpenButton.focus({preventScroll:true});
+  else if(!collapsed&&document.activeElement===sidebarOpenButton)sidebarCloseButton.focus({preventScroll:true});
+  announcement.textContent=collapsed?'Tour stops panel hidden. Press H or choose Tour stops to reopen.':'Tour stops panel shown.';
+}
+sidebarCloseButton.addEventListener('click',()=>setSidebarCollapsed(true));
+sidebarOpenButton.addEventListener('click',()=>setSidebarCollapsed(false));
+
 function setNavigationMode(mode){
   if(mode==='free'&&!collisionReady){notice.hidden=false;notice.textContent='Campus collision data is unavailable. Guided tour remains available.';return}
   navigationMode=mode;
@@ -688,8 +705,11 @@ const keys=new Set();
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   if(e.code==='Escape'&&!cameraSettings.hidden){cameraSettings.hidden=true;document.querySelector('#app').classList.remove('settings-open');document.querySelector('#camera-settings-toggle').setAttribute('aria-expanded','false');return}
-  if(!started||!cameraSettings.hidden)return;
-  if(e.target instanceof HTMLElement && e.target.closest('input,select,button'))return;
+  if(!started)return;
+  if(e.target instanceof HTMLElement && e.target.closest('input,select'))return;
+  if(e.code==='KeyH'){e.preventDefault();setSidebarCollapsed(!sidebarCollapsed);return}
+  if(!cameraSettings.hidden)return;
+  if(e.target instanceof HTMLElement && e.target.closest('button'))return;
   if(e.code==='Space'){jumpQueued=true;e.preventDefault();return}
   if(e.code==='ArrowRight'||e.code==='KeyN'){e.preventDefault();selectStop(Math.min(activeStop+1,stops.length-1));return}
   if(e.code==='ArrowLeft'||e.code==='KeyB'){e.preventDefault();selectStop(Math.max(activeStop-1,0));return}

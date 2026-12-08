@@ -136,3 +136,11 @@
 - Release caveats: no physical-device test, no objective listening assessment, no full 3D collision sweep, and fullscreen could not be granted in browser automation. Final deployment status below.
 - Commit `8f4d6c4` pushed. [Pages run 47988681042](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47988681042) succeeded. The public site loaded the compressed scene, five NPCs, all six photo files, and the Library card at desktop size. Its route audit had 0 blocked points; mobile and desktop viewports had 0 horizontal overflow and the public browser console had 0 errors and warnings.
 - Final polish: shorter distance-based strides, eased torso turning and idle arm motion, and a tighter public shadow frustum. Local Library walk-to-idle transition, route audit, build, and console passed after this change.
+
+## M11 — collapsible tour panel (2026-12-07)
+
+**Status:** Implemented and locally tested; deployment verification below.
+
+- Added a visible Hide tour button, a separate Tour stops reopen button, H keyboard shortcut, and a smooth desktop side slide/mobile downward slide. The hidden navigation is inert and `aria-hidden`; focus moves to the reopen control when needed. Reduced-motion preference disables the animation.
+- Kept stop details, minimap, movement, and camera independent of sidebar visibility. Adjusted the compact layout so its close button and reopen control do not overlap the stop card.
+- Production build passed. Local browser checks covered button and H toggles, movement and camera while hidden, all six cards, guided Restart/Next, reduced motion, desktop/tablet/mobile overflow, and console. The 937-sample route audit remained clear. See README for screenshots and measured positions.

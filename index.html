@@ -23,7 +23,8 @@
       <a class="brand" href="#home" aria-label="Campus Walk home"><span class="brand-icon">✦</span><span>campus<span class="brand-light">walk</span></span></a>
       <div class="top-right"><button id="tour-mode" type="button" aria-label="Start the guided tour">Guided tour</button><button id="view-toggle" type="button" aria-label="Switch to first-person view">First-person view</button><button id="camera-settings-toggle" type="button" aria-expanded="false">Settings</button><span class="live-dot"></span><span>GOLDEN HOUR · FICTIONAL CAMPUS</span></div>
     </header>
-    <aside class="sidebar">
+    <aside id="tour-sidebar" class="sidebar" aria-label="Tour stops panel">
+      <button id="sidebar-close" class="sidebar-close" type="button" aria-controls="tour-sidebar" aria-label="Hide tour stops panel (H)">Hide tour <span aria-hidden="true">←</span></button>
       <p class="eyebrow">THE INTERACTIVE TOUR · FICTIONAL CAMPUS</p>
       <h1>Find your<br><em>place</em> here.</h1>
       <p class="intro">Explore six places that make this campus feel like home. Choose a stop, then take the scenic route.</p>
@@ -31,9 +32,10 @@
       <nav id="stops" aria-label="Tour stops"></nav>
       <div class="sidebar-bottom"><span class="mini-line"></span><span>BUILT TO WANDER</span></div>
     </aside>
+    <button id="sidebar-open" class="sidebar-open" type="button" aria-controls="tour-sidebar" aria-label="Show tour stops panel (H)" hidden><span aria-hidden="true">☰</span> Tour stops</button>
     <div class="scene-label"><span class="label-line"></span><span id="scene-name">THE UNIVERSITY</span><span class="label-line"></span></div>
     <div class="compass"><span>N</span><div class="compass-arrow">↑</div></div>
-    <div class="controls"><span>WASD EXPLORE · SHIFT RUN · SPACE JUMP</span><span class="control-divider"></span><span>DRAG TO LOOK</span><span class="control-divider"></span><span>G GUIDED TOUR · V VIEW</span></div>
+    <div class="controls"><span>WASD EXPLORE · SHIFT RUN · SPACE JUMP</span><span class="control-divider"></span><span>DRAG TO LOOK</span><span class="control-divider"></span><span>G GUIDED TOUR · V VIEW · H TOUR PANEL</span></div>
     <div id="asset-notice" class="asset-notice" role="alert" hidden></div>
     <div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
       <div class="welcome-card">
@@ -41,7 +43,7 @@
         <h2 id="welcome-title">Your campus journey<br><em>starts here.</em></h2>
         <p>Explore the fictional campus freely, or take a guided walk through all six landmark stops.</p>
         <div class="welcome-actions"><button id="start-tour" class="primary-button">Start Exploring <span aria-hidden="true">→</span></button><button id="start-guided" type="button">Guided Tour</button></div>
-        <p class="control-tutorial">WASD move · Shift run · Space jump · drag to look · scroll to zoom · G guided tour · V view</p><div class="welcome-foot"><span>06 STOPS</span><span>ABOUT 4 MINUTES</span><span>MOVE AT YOUR OWN PACE</span></div>
+        <p class="control-tutorial">WASD move · Shift run · Space jump · drag to look · scroll to zoom · G guided tour · V view · H tour panel</p><div class="welcome-foot"><span>06 STOPS</span><span>ABOUT 4 MINUTES</span><span>MOVE AT YOUR OWN PACE</span></div>
         <small>This is a fictional campus tour. Buildings and descriptions do not represent a real university.</small>
       </div>
     </div>
