@@ -538,3 +538,8 @@
 - `src/main.js`, `src/style.css`, `src/avatar.js`, `index.html`, `scripts/verify-public-build.mjs`, `ASSET_CREDITS.md`, `public/assets/scene.glb.gz` (replacing raw `scene.glb`), screenshots, `README.md`, `PLAN.md`, and `PROMPTS.md`.
 - Five walking NPCs, animated trees and clouds, flower beds, original procedural ambience/footsteps, spatial scene batching, compressed delivery, tighter collision footprints, settings persistence, and compact tablet interface were added.
 - Production build passed. Five guided legs arrived; all six cards/photos and discovery steps worked; route audit had 0 blocked points in 937 samples. Measured pixel ratios and frame intervals are recorded in README. Firefox and physical-device tests were unavailable. Fullscreen was blocked by the automation browser, so a clear fallback is shown. Final deployment and console results are recorded below.
+
+### Release result
+
+- Commit `8f4d6c4` pushed to the existing repository. GitHub Pages run 47988681042 succeeded.
+- The public site loaded the compressed scene, five NPCs, and all six photo files. Its route audit remained clear, mobile and desktop viewports had no horizontal overflow, and the public browser console reported 0 errors and 0 warnings.
