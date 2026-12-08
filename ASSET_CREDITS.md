@@ -1,6 +1,6 @@
 # Polyfork asset credits
 
-The public build uses the unmodified free low-poly `scene.glb` from the University kit and seven individual free GLB meshes. Polyfork permits sharing these mesh files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with credit. The public GitHub repository and GitHub Pages build do not include the downloaded Polyfork ES modules.
+The public build uses a losslessly gzip-compressed copy of the free low-poly University kit scene (`scene.glb.gz`) and seven individual free GLB meshes. Polyfork permits sharing these mesh files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with credit. The public GitHub repository and GitHub Pages build do not include the downloaded Polyfork ES modules. The source GLB bytes are preserved when decompressed; compression changes delivery size, not attribution or license.
 
 University composed scene by [Polyfork](https://polyfork.dev/kit/university-959b66), CC BY 4.0. The scene contains models from the kit; their individual credit links follow.
 

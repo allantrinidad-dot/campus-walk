@@ -115,3 +115,22 @@
 ## Constraints
 
 - Use free services only. Never expose or commit credentials. Do not modify previous projects. Deploy only when instructed by the user (authorized for M5).
+
+## M10 — quality upgrade (2026-12-07)
+
+**Status:** Release candidate built and tested; deployment verification is recorded below.
+
+- Added Space and touch jump, original hoodie color control, invert-Y, four graphics presets, fullscreen, a controls tutorial, an all-six discovery announcement, and optional synthesized ambience with volume and mute.
+- The original route, six stops, discovery storage, collision world, reduced-motion support, photos, and license-safe build remain in place.
+- Production build and public asset verifier passed. Preview loaded the scene and 1,040 collision shapes, route audit found 0 blocked samples in 937 checks, six stop photos completed, Space jump reached 0.44 m after 100 ms, and mobile viewport overflow was 0 at 390 × 844. Browser metrics at Athletic Field showed 668 draw calls and 402,392 triangles on a mobile viewport; one instantaneous frame sample was about 57 FPS, which is not a sustained benchmark.
+- Open: visual asset pass, animated NPCs/landscaping, original footsteps/birds/wind, GLB compression, full settings persistence, comprehensive movement and camera regression checks, Safari/Firefox and tablet checks, credentials scan, commit/push/Pages verification. No physical device was tested.
+- A settings interaction check confirmed Low graphics, volume/mute UI, and 0 mobile overflow; the available Chromium-based browser reported 0 console warnings and errors. Safari and Firefox were not run.
+
+
+### M10 continuation (2026-12-07)
+
+- Added five original walking NPC students, swaying tree crowns, drifting clouds, flower beds, procedural wind/bird/footstep audio, saved visual preferences, mobile settings focus behavior, and clearer stop camera framing.
+- Replaced the 53,005,316-byte raw public GLB with a 4,336,846-byte losslessly gzip-compressed delivery file. The loader handles servers that do and do not set `Content-Encoding: gzip`. Updated build verification and asset credits.
+- Batches static meshes in 4 m spatial cells. Improved conservative collision for broad Polyfork meshes by sampling geometry at ground height; a gate opening is now clear. The fixed route remains clear at all 937 samples.
+- Tested all five guided legs, six landmark photos and discovery progress, free walking/running, jump, camera modes and drag/zoom, touch controls, settings persistence, audio scheduling, reduced motion, and desktop/tablet/mobile viewports in the local production preview. Installed Chrome and Safari apps loaded the scene; Firefox was unavailable. See README for actual measurements and screenshots.
+- Release caveats: no physical-device test, no objective listening assessment, no full 3D collision sweep, and fullscreen could not be granted in browser automation. Final deployment status below.

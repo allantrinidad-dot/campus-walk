@@ -95,5 +95,5 @@ export function createStudentAvatar(THREE) {
     body.rotation.x = reducedMotion ? 0 : -runWeight*.07;
     return { phase, walkWeight, runWeight, state: walkWeight > .12 ? runWeight>.55?'running':'walking' : 'idle' };
   }
-  return { root, update };
+  return { root, update, setClothingColor: color => { hoodie.color.set(color); hoodieDark.color.set(color).multiplyScalar(.72); } };
 }

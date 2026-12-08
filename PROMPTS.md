@@ -397,3 +397,144 @@
 - Publication status to be recorded after deployment.
 - Additional local checks: CDP touch swipes in first person reached upward direction +0.967 and downward direction −0.965 without flipping; guided mode remained selectable, collision stayed ready, discovery count remained visible, and the browser console had 0 warnings/errors.
 - Publication: commit `67de5dd` pushed; [Pages run 47380181273](https://github.com/allantrinidad-dot/campus-walk/actions/runs/47380181273) passed. The public site loaded the scene and collision world, an upward desktop drag changed camera pitch and view direction, and the mobile viewport had the camera button and discovery counter without horizontal overflow.
+
+## Entry — 2026-12-07, America/New_York
+
+### Prompt (verbatim)
+
+> Upgrade my existing Campus Walk project at ~/Desktop/campus-walk into a premium, professional-quality 3D open-world university exploration experience.
+>
+> I want a complete quality improvement, not just a minor update. Inspect the entire existing project before making changes.
+>
+> **1. Graphics and environment**
+> - Improve campus visual quality, lighting, shadows, textures, colors, and landscaping.
+> - Add subtle animated trees, clouds, and environmental details where practical.
+> - Make the campus feel alive with freely licensed or original animated NPC students.
+> - Eliminate visual glitches, floating objects, and overlapping geometry.
+>
+> **2. Character**
+> - Improve the original student character's design and proportions.
+> - Polish walking, running, idle, and turning animations.
+> - Add smooth animation transitions.
+> - Prevent visible foot sliding.
+> - Add optional character clothing color customization.
+>
+> **3. Movement and physics**
+> - Improve responsive WASD movement and running.
+> - Add jumping with Space and a mobile jump button.
+> - Improve gravity, grounding, and collision detection.
+> - Prevent walking through solid objects or falling outside the campus.
+> - Fix unnecessary invisible barriers wherever possible.
+>
+> **4. Camera**
+> - Provide smooth, responsive horizontal and vertical rotation.
+> - Improve first-person and third-person camera behavior.
+> - Support zoom, sensitivity, and invert-Y settings.
+> - Prevent camera clipping, shaking, and sudden unwanted movements.
+>
+> **5. Campus discovery**
+> - Improve automatic landmark descriptions and photo pop-ups.
+> - Make descriptions educational, accurate, and easy to read.
+> - Add meaningful points of interest where appropriate without breaking the original six-stop tour.
+> - Improve minimap accuracy and discovery progress.
+> - Add a completion message when all six landmarks are discovered.
+>
+> **6. Sound**
+> - Add optional footsteps, birds, wind, and peaceful campus ambience using original or freely licensed audio.
+> - Add volume and mute controls.
+> - Respect browser autoplay restrictions.
+>
+> **7. User interface**
+> - Redesign the interface to professional video game quality.
+> - Improve the welcome screen, loading screen, menus, settings, minimap, and discovery cards.
+> - Add a fullscreen option and clear controls tutorial.
+> - Ensure interface elements never unnecessarily block the character.
+> - Make desktop and mobile controls intuitive.
+> - Preserve accessibility and reduced-motion support.
+>
+> **8. Performance**
+> - Investigate the existing 51 MB scene and reduce download size where possible.
+> - Optimize geometry, textures, shadows, draw calls, and rendering.
+> - Add Low, Medium, High, and Auto graphics settings.
+> - Target smooth performance without sacrificing usability.
+> - Measure actual performance instead of making unsupported FPS claims.
+>
+> **9. Comprehensive testing**
+> - Test every existing and new feature.
+> - Test all six landmarks and guided tours.
+> - Test movement, running, jumping, camera rotation, collision, discovery, audio, and settings.
+> - Test Chrome, Safari, and Firefox where available.
+> - Test desktop, tablet, and mobile viewport sizes.
+> - Fix console errors, broken assets, layout problems, and regressions.
+> - Capture actual screenshots.
+> - Do not claim physical-device testing unless performed.
+>
+> **10. Documentation and deployment**
+> - Preserve all original professor requirements.
+> - Record this exact prompt in PROMPTS.md.
+> - Update README.md and PLAN.md.
+> - Verify asset licensing and scan for exposed credentials.
+> - Run the production build.
+> - Commit, push, and deploy to the existing GitHub Pages website after testing.
+> - Verify the final public deployment.
+>
+> Work through these improvements systematically. Prioritize reliability over unnecessary complexity. Do not remove working features or replace the project with a different website.
+>
+> Use free resources only. Do not modify my other projects.
+>
+> Report completed improvements, actual test results, screenshots, performance measurements, and any remaining limitations. Do not claim perfection without evidence.
+
+### Tools, files, results, decisions
+
+- Inspected AGENTS.md, README.md, PLAN.md, source, assets, workflow, licensing and repository state with shell tools.
+- Edited src/main.js, src/avatar.js, src/style.css, index.html, README.md, PLAN.md, and this log.
+- Used Vite production build and Playwright browser preview. Existing 51 MB licensed scene retained because no verified safe geometry compression tool was available.
+- Added jumping, clothing color, settings, fullscreen, optional synthesized ambience, and completion announcement. Remaining requests and test limits are documented in README.md and PLAN.md.
+
+## Entry — 2026-12-07, America/New_York (M10 continuation)
+
+### Prompt (verbatim)
+
+> Continue the unfinished M10 upgrade of Campus Walk at ~/Desktop/campus-walk.
+>
+> Preserve all completed improvements. Do not restart the project.
+>
+> Complete the remaining work:
+>
+> - Add animated NPC students walking naturally around campus.
+> - Add subtle tree movement and moving clouds.
+> - Improve lighting, shadows, landscaping, and environmental details.
+> - Polish the student character and animation transitions.
+> - Add synchronized footsteps, birds, and wind sounds.
+> - Improve collision detection and fix unnecessary invisible barriers.
+> - Investigate and optimize the 51 MB scene.
+> - Reduce excessive draw calls, especially around Athletic Field.
+> - Polish the entire user interface to professional game quality.
+> - Verify that all graphics settings produce meaningful performance differences.
+> - Check every feature for bugs and regressions.
+> - Test Chrome, Safari, and Firefox where available.
+> - Test desktop, tablet, and mobile layouts.
+> - Verify all six landmarks, guided tours, free roam, jumping, camera controls, audio, NPCs, and discovery progress.
+>
+> Work systematically through every remaining task. Do not stop after another partial upgrade unless there is a genuine technical blocker.
+>
+> Record actual test results, performance measurements, screenshots, and remaining limitations.
+>
+> Update README.md, PLAN.md, and PROMPTS.md.
+>
+> Once the release passes testing, commit, push, deploy, and verify the existing public GitHub Pages website.
+>
+> Use free resources only. Do not modify my other projects.
+
+### Tools used
+
+- Shell: inspected source, licensing, workflow, status, and GLB structure; compressed GLB; ran build and credential scans.
+- Playwright browser automation: verified local production preview, interactions, graphics modes, routes, discovery, layout, console, and screenshots.
+- Computer Use: checked the local production preview in the installed Safari and Google Chrome apps.
+- Git and GitHub Pages: release status is recorded below after deployment.
+
+### Files changed and results
+
+- `src/main.js`, `src/style.css`, `src/avatar.js`, `index.html`, `scripts/verify-public-build.mjs`, `ASSET_CREDITS.md`, `public/assets/scene.glb.gz` (replacing raw `scene.glb`), screenshots, `README.md`, `PLAN.md`, and `PROMPTS.md`.
+- Five walking NPCs, animated trees and clouds, flower beds, original procedural ambience/footsteps, spatial scene batching, compressed delivery, tighter collision footprints, settings persistence, and compact tablet interface were added.
+- Production build passed. Five guided legs arrived; all six cards/photos and discovery steps worked; route audit had 0 blocked points in 937 samples. Measured pixel ratios and frame intervals are recorded in README. Firefox and physical-device tests were unavailable. Fullscreen was blocked by the automation browser, so a clear fallback is shown. Final deployment and console results are recorded below.

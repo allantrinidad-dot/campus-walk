@@ -18,6 +18,6 @@ async function collect(dir) {
 const files = await collect(root);
 const forbidden = files.filter(path => /(?:^|\/)(?:\.env[^/]*|[^/]+\.(?:mjs|zip|pem|key))$/i.test(path));
 if (forbidden.length) throw new Error(`Restricted files in public build: ${forbidden.join(', ')}`);
-if (!files.includes('assets/scene.glb')) throw new Error('Missing licensed public scene GLB');
+if (!files.includes('assets/scene.glb.gz')) throw new Error('Missing licensed compressed public scene GLB');
 if (!files.includes('assets/ATTRIBUTION.txt')) throw new Error('Missing public mesh attribution');
 console.log(`Public build checked: ${files.length} files; licensed GLBs present; no Polyfork source modules or credentials.`);
