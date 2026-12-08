@@ -568,3 +568,7 @@
 - GitHub workflow and public browser: deployment results recorded below.
 - Changed `index.html`, `src/main.js`, `src/style.css`, `README.md`, `PLAN.md`, `PROMPTS.md`, and three actual screenshots. The sidebar uses CSS transform for animation and `inert`/`aria-hidden` when closed. The stop details and controls remain outside the moving panel.
 - Build passed. Local desktop/tablet/mobile checks found 0 horizontal overflow; six stops and guided controls worked; route audit found 0 blocked points in 937 samples; local console reported 0 errors and 0 warnings.
+
+### Deployment result
+
+- Commit `1573a45` pushed; GitHub Pages run 47990584646 succeeded. The public page loaded the licensed scene and the new panel controls. Close and H reopen worked, route audit remained clear, mobile/desktop overflow was 0, and the public browser console had 0 errors and 0 warnings.
