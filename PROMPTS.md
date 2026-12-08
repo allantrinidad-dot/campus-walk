@@ -543,3 +543,4 @@
 
 - Commit `8f4d6c4` pushed to the existing repository. GitHub Pages run 47988681042 succeeded.
 - The public site loaded the compressed scene, five NPCs, and all six photo files. Its route audit remained clear, mobile and desktop viewports had no horizontal overflow, and the public browser console reported 0 errors and 0 warnings.
+- A final character and shadow pass shortened the distance-based gait, added eased torso turning and idle arm motion, and tightened the public sun shadow frustum. Local build, Library walk-to-idle check, route audit, and console passed.

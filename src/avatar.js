@@ -77,13 +77,13 @@ export function createStudentAvatar(THREE) {
   let walkWeight = 0;
   let runWeight = 0;
   let idleTime = 0;
-  function update(delta, speed, reducedMotion, running = false) {
+  function update(delta, speed, reducedMotion, running = false, turnRate = 0) {
     idleTime += delta;
     const target = reducedMotion ? 0 : THREE.MathUtils.clamp(speed / 3.4, 0, 1);
     walkWeight = THREE.MathUtils.damp(walkWeight, target, 10, delta);
     runWeight = THREE.MathUtils.damp(runWeight, reducedMotion?0:running?1:0, 8, delta);
     // Run strides cover more ground while both gaits remain tied to world speed.
-    phase += Math.min(speed, 7) * delta * (Math.PI * 2 / (1.55 + runWeight*.35));
+    phase += Math.min(speed, 7) * delta * (Math.PI * 2 / (1.25 + runWeight*.3));
     for (let i = 0; i < 2; i++) {
       const step = Math.sin(phase + i * Math.PI);
       legs[i].rotation.x = step * (.48+runWeight*.22) * walkWeight;
@@ -93,6 +93,8 @@ export function createStudentAvatar(THREE) {
     body.position.y = reducedMotion ? 0 : Math.abs(Math.sin(phase)) * (.035+runWeight*.03) * walkWeight + Math.sin(idleTime * 1.6) * .012 * (1 - walkWeight);
     body.rotation.z = reducedMotion ? 0 : Math.sin(phase) * .018 * walkWeight + Math.sin(idleTime * .8) * .007 * (1 - walkWeight);
     body.rotation.x = reducedMotion ? 0 : -runWeight*.07;
+    body.rotation.y = THREE.MathUtils.damp(body.rotation.y,reducedMotion?0:THREE.MathUtils.clamp(turnRate*.045,-.12,.12),7,delta);
+    for(const arm of arms) if(walkWeight<.15)arm.rotation.x=Math.sin(idleTime*1.2)*.025;
     return { phase, walkWeight, runWeight, state: walkWeight > .12 ? runWeight>.55?'running':'walking' : 'idle' };
   }
   return { root, update, setClothingColor: color => { hoodie.color.set(color); hoodieDark.color.set(color).multiplyScalar(.72); } };

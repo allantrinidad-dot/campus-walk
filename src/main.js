@@ -414,7 +414,7 @@ function fallbackLighting(){
   scene.add(new THREE.HemisphereLight(0xeef4e8,0x78846b,2));
   const sun=new THREE.DirectionalLight(0xffd8a0,2.7);sun.position.set(-35,65,25);sun.castShadow=true;
   sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
-  sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.camera.near=1;sun.shadow.camera.far=200;sun.shadow.bias=-.0002;scene.add(sun);
+  sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;sun.shadow.camera.near=1;sun.shadow.camera.far=200;sun.shadow.bias=-.0002;scene.add(sun);
 }
 const mapBounds = { minX: -55, maxX: 60, minZ: -45, maxZ: 40 };
 function mapPoint(x,z){
@@ -788,7 +788,7 @@ function animate(){
   student.root.position.set(focus.x,.05+jumpHeight,focus.z);
   student.root.rotation.y=avatarHeading;
   student.root.visible=viewMode==='third-person';
-  avatarState=student.update(delta,student.root.visible?avatarSpeed:0,reducedMotion.matches,running&&navigationMode==='free'&&avatarSpeed>4);
+  avatarState=student.update(delta,student.root.visible?avatarSpeed:0,reducedMotion.matches,running&&navigationMode==='free'&&avatarSpeed>4,delta?headingDelta/delta:0);
   updateCampusAudio(delta);
   previousAvatarX=focus.x;previousAvatarZ=focus.z;avatarTeleport=false;
   azimuth=THREE.MathUtils.lerp(azimuth,targetAzimuth,reducedMotion.matches?1:.08);
